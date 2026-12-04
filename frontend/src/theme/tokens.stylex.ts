@@ -1,0 +1,41 @@
+import * as stylex from '@stylexjs/stylex';
+
+export const colors = stylex.defineVars({
+  bgCanvas: '#FAF8F2',
+  bgCard: '#FFFFFF',
+  bgCardSage: '#D3E1DC',
+  bgCardSageSoft: '#E8F0ED',
+  bgCardOchre: '#E5CE9A',
+  bgCardOchreSoft: '#F3E6C6',
+  bgFloatingBar: 'rgba(250, 248, 242, 0.9)',
+  bgInput: '#FFFFFF',
+  textPrimary: '#1A1C1A',
+  textMuted: '#5A5E5A',
+  borderCrisp: '#1E201E',
+  accentPillActive: '#1E463A',
+  accentPillText: '#FFFFFF',
+  badgeDarkBg: '#1E201E',
+  badgeDarkText: '#FAF8F2',
+  codeBg: '#181A18',
+  codeText: '#E8F0ED',
+});
+
+export const darkTheme = stylex.createTheme(colors, {
+  bgCanvas: '#0B0E14',
+  bgCard: '#131722',
+  bgCardSage: '#16302B',
+  bgCardSageSoft: '#102420',
+  bgCardOchre: '#2B2214',
+  bgCardOchreSoft: '#20190F',
+  bgFloatingBar: 'rgba(19, 23, 34, 0.92)',
+  bgInput: '#0E121B',
+  textPrimary: '#F3F1EA',
+  textMuted: '#9AA4B8',
+  borderCrisp: '#2D3548',
+  accentPillActive: '#276E59',
+  accentPillText: '#F3F1EA',
+  badgeDarkBg: '#232B3B',
+  badgeDarkText: '#F3F1EA',
+  codeBg: '#080A0F',
+  codeText: '#DCE9E4',
+});

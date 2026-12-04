@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Swift native bridge binary & local SQLite history
+backend/.bin/
+backend/data/
+frontend/.vite/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/playwright-report/
+frontend/test-results/
+
+# Secrets & local runtime state
+.env
+.env.local
+.env.*.local
+*.pem
+*.json.secret
+client_secret*.json
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
