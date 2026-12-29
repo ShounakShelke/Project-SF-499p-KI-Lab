@@ -303,7 +303,7 @@ export const MobileAppWrapper: React.FC<MobileAppWrapperProps> = ({
               {tabTitles[tab]}
             </div>
             <div style={{ fontFamily: 'var(--ki-font-mono)', fontSize: '9.5px', color: 'var(--ki-muted)' }}>
-              SF-499p · RedAnt93
+              SF-499p · KI-Studio
             </div>
           </div>
         </div>

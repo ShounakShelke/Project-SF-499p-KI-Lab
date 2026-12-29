@@ -201,8 +201,6 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
           )}
           <span style={{ opacity: 0.45 }}>·</span>
           <span>{activeModelLabel}</span>
-          <span style={{ opacity: 0.45 }}>·</span>
-          <span style={{ color: 'var(--ki-warm)' }}>RedAnt93 DB</span>
         </div>
 
         <h1
