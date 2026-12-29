@@ -17,7 +17,7 @@ interface BrandLogoProps {
 export const BrandLogo: React.FC<BrandLogoProps> = ({ size = 48, className }) => {
   return (
     <img
-      src="./icons/logo.svg"
+      src="./icons/logo.png"
       alt="Project SF 499p KI-Studio"
       width={size}
       height={size}
