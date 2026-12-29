@@ -10,16 +10,19 @@ import {
   History,
   Home,
   LayoutGrid,
+  LogOut,
   Moon,
   Network,
   Play,
   PlugZap,
   Save,
   Settings,
+  Shield,
   ShieldCheck,
   Sparkles,
   Sun,
   Upload,
+  User,
 } from 'lucide-react';
 import type {
   BridgeHealth,
@@ -50,6 +53,8 @@ type MoreSub = 'menu' | 'citations' | 'zip' | 'inspector' | 'drafts' | 'history'
 interface MobileAppWrapperProps {
   isDark: boolean;
   onToggleTheme: () => void;
+  userRole?: 'admin' | 'guest';
+  onSignOut?: () => void;
   steps: PipelineStepState[];
   runData: ResearchRunResponse | null;
   nodeCount: number;
@@ -79,6 +84,8 @@ const SAMPLE_MOBILE = `It is worth noting that leveraging large language models 
 export const MobileAppWrapper: React.FC<MobileAppWrapperProps> = ({
   isDark,
   onToggleTheme,
+  userRole = 'admin',
+  onSignOut,
   steps,
   runData,
   nodeCount,
@@ -278,45 +285,51 @@ export const MobileAppWrapper: React.FC<MobileAppWrapperProps> = ({
         }}
       />
 
-      {/* Safe-Area Top Header (S23 FE punch-hole friendly) */}
+      {/* Safe-Area Top Header (matched with desktop liquid-glass topbar) */}
       <header className="mob-topbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '10px',
-              border: '1px solid rgba(244,206,159,0.4)',
-              background: 'linear-gradient(145deg, rgba(95,143,180,0.34), rgba(244,206,159,0.22))',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontFamily: 'var(--ki-font-display)',
-              fontWeight: 700,
-              fontSize: '12px',
-            }}
-          >
-            KI
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div style={{ lineHeight: 1.1 }}>
-            <div style={{ fontFamily: 'var(--ki-font-display)', fontWeight: 700, fontSize: '15px' }}>
-              {tabTitles[tab]}
-            </div>
-            <div style={{ fontFamily: 'var(--ki-font-mono)', fontSize: '9.5px', color: 'var(--ki-muted)' }}>
-              SF-499p · KI-Studio
+            <div style={{ fontFamily: 'var(--ki-font-display)', fontWeight: 700, fontSize: '15px', letterSpacing: '-0.02em' }}>
+              {tab === 'home' ? 'Project SF 499p' : tabTitles[tab]}
             </div>
           </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          {onSignOut && (
+            <button
+              type="button"
+              onClick={onSignOut}
+              aria-label={userRole === 'admin' ? 'Admin — Sign Out' : 'Guest — Switch Profile'}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                height: '32px',
+                paddingInline: '9px',
+                borderRadius: '10px',
+                border: '1px solid var(--ki-glass-border)',
+                background: 'rgba(142,184,216,0.1)',
+                color: userRole === 'admin' ? 'var(--ki-warm)' : 'var(--ki-muted)',
+                fontFamily: 'var(--ki-font-mono)',
+                fontSize: '10.5px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {userRole === 'admin' ? <Shield size={12} /> : <User size={12} />}
+              {userRole === 'admin' ? 'Admin' : 'Guest'}
+              <LogOut size={10} />
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenBridgeDrawer}
             aria-label="Connection Status"
             style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: '999px',
+              width: '32px',
+              height: '32px',
+              borderRadius: '10px',
               border: '1px solid var(--ki-glass-border)',
               background: 'rgba(142,184,216,0.1)',
               color: bridgeHealth?.ok ? 'var(--ki-ok)' : 'var(--ki-warm)',
@@ -326,16 +339,16 @@ export const MobileAppWrapper: React.FC<MobileAppWrapperProps> = ({
               cursor: 'pointer',
             }}
           >
-            <PlugZap size={15} />
+            <PlugZap size={14} />
           </button>
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label="Toggle Horizon Theme"
+            aria-label={isDark ? 'Dark mode active. Switch to Light' : 'Light mode active. Switch to Dark'}
             style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: '999px',
+              width: '32px',
+              height: '32px',
+              borderRadius: '10px',
               border: '1px solid var(--ki-glass-border)',
               background: 'rgba(142,184,216,0.1)',
               color: 'var(--ki-text)',
@@ -345,7 +358,7 @@ export const MobileAppWrapper: React.FC<MobileAppWrapperProps> = ({
               cursor: 'pointer',
             }}
           >
-            {isDark ? <Sun size={15} /> : <Moon size={15} />}
+            {isDark ? <Moon size={14} /> : <Sun size={14} />}
           </button>
         </div>
       </header>
@@ -801,7 +814,7 @@ export const MobileAppWrapper: React.FC<MobileAppWrapperProps> = ({
                   { id: 'citations' as MoreSub, label: 'Citations', sub: 'IEEE / APA / BibTeX', icon: BookMarked },
                   { id: 'zip' as MoreSub, label: 'Bulk ZIP', sub: 'Folder processor', icon: ShieldCheck },
                   { id: 'inspector' as MoreSub, label: '15 Stages', sub: 'Rules & presets', icon: LayoutGrid },
-                  { id: 'drafts' as MoreSub, label: 'Drafts DB', sub: 'RedAnt93 CRUD', icon: Save },
+                  { id: 'drafts' as MoreSub, label: 'Drafts DB', sub: 'Shared DB', icon: Save },
                   { id: 'history' as MoreSub, label: 'KG History', sub: 'Saved sessions', icon: History },
                   { id: 'settings' as MoreSub, label: 'Settings', sub: 'OAuth & sources', icon: Settings },
                 ].map((item) => {
@@ -841,11 +854,12 @@ export const MobileAppWrapper: React.FC<MobileAppWrapperProps> = ({
               </div>
             )}
 
-            {moreSub === 'citations' && <CitationStudioTab activePapers={activePapers} activeRunId={activeRunId} />}
+            {moreSub === 'citations' && <CitationStudioTab activePapers={activePapers} activeRunId={activeRunId} isReadOnly={userRole !== 'admin'} />}
             {moreSub === 'zip' && <BulkZipTab config={config} />}
-            {moreSub === 'inspector' && <PipelineInspectorTab config={config} onChangeConfig={setConfig} auditLog={auditLog} />}
+            {moreSub === 'inspector' && <PipelineInspectorTab config={config} onChangeConfig={setConfig} auditLog={auditLog} isReadOnly={userRole !== 'admin'} />}
             {moreSub === 'drafts' && (
               <SavedDraftsTab
+                isReadOnly={userRole !== 'admin'}
                 onLoadDraft={(d) => {
                   setFilename(d.filename);
                   setFileType(d.file_type);
@@ -858,6 +872,19 @@ export const MobileAppWrapper: React.FC<MobileAppWrapperProps> = ({
             )}
           </>
         )}
+        <div
+          style={{
+            textAlign: 'center',
+            fontFamily: 'var(--ki-font-mono)',
+            fontSize: '10.5px',
+            color: 'var(--ki-muted)',
+            opacity: 0.78,
+            paddingTop: '10px',
+            paddingBottom: '4px',
+          }}
+        >
+          Made with <span style={{ color: '#EF1A2D' }} aria-label="love">♥</span> by Shounak Shelke
+        </div>
       </main>
 
       {/* One UI-inspired Floating Translucent Bottom Dock */}

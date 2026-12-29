@@ -265,7 +265,8 @@ export const BulkZipTab: React.FC<{ config: PipelineConfig }> = ({ config }) => 
 export const CitationStudioTab: React.FC<{
   activePapers: PaperMetadata[];
   activeRunId: string | null;
-}> = ({ activePapers, activeRunId }) => {
+  isReadOnly?: boolean;
+}> = ({ activePapers, activeRunId, isReadOnly = false }) => {
   const [items, setItems] = useState<KICitationRecord[]>([]);
   const [search, setSearch] = useState('');
   const [quickInput, setQuickInput] = useState('');
@@ -283,6 +284,10 @@ export const CitationStudioTab: React.FC<{
   }, []);
 
   const handleAddQuick = async () => {
+    if (isReadOnly) {
+      setMsg('Guest mode is read-only. Sign in as Admin to add citations.');
+      return;
+    }
     if (!quickInput.trim()) return;
     const parsed = parseQuickReferenceText(quickInput);
     const formatted = formatAllCitations({ ...parsed, session_id: activeRunId });
@@ -294,6 +299,10 @@ export const CitationStudioTab: React.FC<{
   };
 
   const handleImportKG = async () => {
+    if (isReadOnly) {
+      setMsg('Guest mode is read-only. Sign in as Admin to import citations.');
+      return;
+    }
     if (activePapers.length === 0) {
       setMsg('Run a KG Lab survey first to import paper citations.');
       return;
@@ -376,17 +385,19 @@ export const CitationStudioTab: React.FC<{
                 <button type="button" style={{ ...pillStyle(false), padding: '4px 9px' }} onClick={() => void handleCopy(c)}>
                   {copiedId === c.id ? <Check size={12} /> : <Copy size={12} />}
                 </button>
-                <button
-                  type="button"
-                  aria-label="Delete citation"
-                  style={{ ...pillStyle(false), padding: '4px 9px' }}
-                  onClick={async () => {
-                    await deleteKICitation(c.id);
-                    await load();
-                  }}
-                >
-                  <Trash2 size={12} />
-                </button>
+                {!isReadOnly && (
+                  <button
+                    type="button"
+                    aria-label="Delete citation"
+                    style={{ ...pillStyle(false), padding: '4px 9px' }}
+                    onClick={async () => {
+                      await deleteKICitation(c.id);
+                      await load();
+                    }}
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                )}
               </div>
             </div>
             <pre
@@ -418,7 +429,8 @@ export const PipelineInspectorTab: React.FC<{
   config: PipelineConfig;
   onChangeConfig: (cfg: PipelineConfig) => void;
   auditLog: StageAuditEntry[];
-}> = ({ config, onChangeConfig, auditLog }) => {
+  isReadOnly?: boolean;
+}> = ({ config, onChangeConfig, auditLog, isReadOnly = false }) => {
   const [presets, setPresets] = useState<KIPresetRecord[]>([]);
   const [presetName, setPresetName] = useState('');
   const [lockedDraft, setLockedDraft] = useState(config.lockedTerms.join(', '));
@@ -437,6 +449,10 @@ export const PipelineInspectorTab: React.FC<{
   };
 
   const handleSavePreset = async () => {
+    if (isReadOnly) {
+      setMsg('Guest mode is read-only. Sign in as Admin to save presets.');
+      return;
+    }
     if (!presetName.trim()) return;
     await saveKIPreset({
       id: `preset_${Date.now().toString(36)}`,
@@ -519,7 +535,7 @@ export const PipelineInspectorTab: React.FC<{
                 >
                   {pr.name}
                 </button>
-                {!pr.is_default && (
+                {!pr.is_default && !isReadOnly && (
                   <button
                     type="button"
                     aria-label="Delete preset"
@@ -583,7 +599,8 @@ export const PipelineInspectorTab: React.FC<{
 // ---------------- Saved Drafts & Revisions CRUD Tab ----------------
 export const SavedDraftsTab: React.FC<{
   onLoadDraft: (doc: KIDocumentRecord) => void;
-}> = ({ onLoadDraft }) => {
+  isReadOnly?: boolean;
+}> = ({ onLoadDraft, isReadOnly = false }) => {
   const [docs, setDocs] = useState<KIDocumentRecord[]>([]);
   const [backend, setBackend] = useState<StorageBackendLabel>('supabase_redant93');
   const [search, setSearch] = useState('');
@@ -643,16 +660,18 @@ export const SavedDraftsTab: React.FC<{
             <option value="final">Final</option>
             <option value="archived">Archived</option>
           </select>
-          <button
-            type="button"
-            style={pillStyle(false)}
-            onClick={async () => {
-              await clearAllKIDocuments();
-              await load();
-            }}
-          >
-            <RotateCcw size={13} /> Clear All
-          </button>
+          {!isReadOnly && (
+            <button
+              type="button"
+              style={pillStyle(false)}
+              onClick={async () => {
+                await clearAllKIDocuments();
+                await load();
+              }}
+            >
+              <RotateCcw size={13} /> Clear All
+            </button>
+          )}
         </div>
       </div>
 
@@ -684,50 +703,54 @@ export const SavedDraftsTab: React.FC<{
             </div>
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               <button type="button" style={pillStyle(true)} onClick={() => onLoadDraft(d)}>Open</button>
-              <button
-                type="button"
-                style={pillStyle(false)}
-                onClick={() => {
-                  setEditingId(d.id);
-                  setEditTitle(d.title);
-                }}
-              >
-                Rename
-              </button>
-              <select
-                value={d.status}
-                onChange={async (e) => {
-                  await patchKIDocument(d.id, { status: e.target.value as DocStatus });
-                  await load();
-                }}
-                style={{ ...inputStyle, width: 'auto', padding: '5px 8px', fontSize: '11px' }}
-              >
-                <option value="draft">draft</option>
-                <option value="reviewed">reviewed</option>
-                <option value="final">final</option>
-                <option value="archived">archived</option>
-              </select>
-              <button
-                type="button"
-                style={pillStyle(false)}
-                onClick={async () => {
-                  await createKIRevision(d.id, `Snap ${new Date().toLocaleTimeString()}`, d.output_text, d.metrics_json);
-                  await openRevisions(d.id);
-                }}
-              >
-                <History size={12} /> Snapshot
-              </button>
-              <button
-                type="button"
-                aria-label="Delete draft"
-                style={pillStyle(false)}
-                onClick={async () => {
-                  await deleteKIDocument(d.id);
-                  await load();
-                }}
-              >
-                <Trash2 size={12} />
-              </button>
+              {!isReadOnly && (
+                <>
+                  <button
+                    type="button"
+                    style={pillStyle(false)}
+                    onClick={() => {
+                      setEditingId(d.id);
+                      setEditTitle(d.title);
+                    }}
+                  >
+                    Rename
+                  </button>
+                  <select
+                    value={d.status}
+                    onChange={async (e) => {
+                      await patchKIDocument(d.id, { status: e.target.value as DocStatus });
+                      await load();
+                    }}
+                    style={{ ...inputStyle, width: 'auto', padding: '5px 8px', fontSize: '11px' }}
+                  >
+                    <option value="draft">draft</option>
+                    <option value="reviewed">reviewed</option>
+                    <option value="final">final</option>
+                    <option value="archived">archived</option>
+                  </select>
+                  <button
+                    type="button"
+                    style={pillStyle(false)}
+                    onClick={async () => {
+                      await createKIRevision(d.id, `Snap ${new Date().toLocaleTimeString()}`, d.output_text, d.metrics_json);
+                      await openRevisions(d.id);
+                    }}
+                  >
+                    <History size={12} /> Snapshot
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Delete draft"
+                    style={pillStyle(false)}
+                    onClick={async () => {
+                      await deleteKIDocument(d.id);
+                      await load();
+                    }}
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </>
+              )}
             </div>
           </div>
         ))}

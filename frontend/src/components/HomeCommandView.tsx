@@ -642,6 +642,18 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
             </div>
           </div>
         </div>
+        <div
+          style={{
+            textAlign: 'center',
+            fontFamily: 'var(--ki-font-mono)',
+            fontSize: '10.5px',
+            color: 'var(--ki-muted)',
+            opacity: 0.78,
+            paddingTop: '2px',
+          }}
+        >
+          Made with <span style={{ color: '#EF1A2D' }} aria-label="love">♥</span> by Shounak Shelke
+        </div>
       </div>
     </div>
   );

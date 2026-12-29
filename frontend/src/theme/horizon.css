@@ -16,8 +16,8 @@
   --ki-ok: #047857;
   --ki-warn: #B45309;
   --ki-danger: #DC2626;
-  --ki-font-display: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
-  --ki-font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --ki-font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --ki-font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --ki-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 

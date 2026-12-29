@@ -49,6 +49,7 @@ interface KIStudioWorkspaceProps {
   zenMode: boolean;
   onToggleZen: () => void;
   onMetricsUpdate?: (m: { integrityPct: number; humanScore: number; watermarksPurged: number }) => void;
+  isReadOnly?: boolean;
 }
 
 const SAMPLE_PROSE = `It is worth noting that in today's fast-paced world, leveraging large language models plays a crucial role in academic research. Furthermore, experimental results show that our methodology achieves 94.2% accuracy on the benchmark dataset [1, 2]. Additionally, the equation $E = mc^2$ and \\cite{vaswani2017} remain fully protected during processing.\u200B`;
@@ -65,8 +66,9 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
   engineMode,
   onOpenBridgeDrawer,
   zenMode,
-  onToggleZen,
+  onToggleZen: _onToggleZen,
   onMetricsUpdate,
+  isReadOnly = false,
 }) => {
   const [tab, setTab] = useState<StudioTab>(initialTab);
   const [config, setConfig] = useState<PipelineConfig>(DEFAULT_PIPELINE_CONFIG);
@@ -184,7 +186,7 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
         watermarksPurged: res.watermarksPurged,
       });
 
-      if (!zeroRetention) {
+      if (!zeroRetention && !isReadOnly) {
         await saveKIDocument({
           session_id: activeRunId,
           title: filename,
@@ -206,6 +208,10 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
   };
 
   const handleSaveDraft = async () => {
+    if (isReadOnly) {
+      setStatusNote('Guest mode is read-only. Sign in as Admin to save drafts.');
+      return;
+    }
     if (!outputText) return;
     const saved = await saveKIDocument({
       session_id: activeRunId,
@@ -388,11 +394,12 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
       ) : tab === 'zip' ? (
         <BulkZipTab config={config} />
       ) : tab === 'citations' ? (
-        <CitationStudioTab activePapers={activePapers} activeRunId={activeRunId} />
+        <CitationStudioTab activePapers={activePapers} activeRunId={activeRunId} isReadOnly={isReadOnly} />
       ) : tab === 'inspector' ? (
-        <PipelineInspectorTab config={config} onChangeConfig={setConfig} auditLog={auditLog} />
+        <PipelineInspectorTab config={config} onChangeConfig={setConfig} auditLog={auditLog} isReadOnly={isReadOnly} />
       ) : tab === 'drafts' ? (
         <SavedDraftsTab
+          isReadOnly={isReadOnly}
           onLoadDraft={(doc: KIDocumentRecord) => {
             setFilename(doc.filename);
             setFileType(doc.file_type);
@@ -736,8 +743,9 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
                     </button>
                     <button
                       type="button"
-                      disabled={!outputText}
-                      style={{ ...tabBtn(false), padding: '5px 10px', fontSize: '11px' }}
+                      disabled={!outputText || isReadOnly}
+                      title={isReadOnly ? 'Read-only Guest mode' : 'Save Draft'}
+                      style={{ ...tabBtn(false), padding: '5px 10px', fontSize: '11px', opacity: isReadOnly ? 0.5 : 1 }}
                       onClick={() => void handleSaveDraft()}
                     >
                       <Save size={12} /> Save Draft

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { Command, Download, MessageSquare, Moon, PlugZap, Plus, Sun } from 'lucide-react';
+import { Command, Download, LogOut, MessageSquare, Moon, PlugZap, Plus, Shield, Sun, User } from 'lucide-react';
 import {
   clearAllHistory,
   deleteHistorySession,
@@ -28,6 +28,7 @@ import { HomeCommandView } from './components/HomeCommandView';
 import { HorizonIconRail } from './components/HorizonIconRail';
 import { MobileAppWrapper } from './components/MobileAppWrapper';
 import { PipelineBlueprint } from './components/PipelineBlueprint';
+import { ProfileGate, type UserRole } from './components/ProfileGate';
 import { SettingsPage } from './components/SettingsPage';
 import { TraceDrawer } from './components/TraceDrawer';
 import { BridgeConnectDrawer } from './ki-studio/components/BridgeConnectDrawer';
@@ -80,7 +81,7 @@ const styles = stylex.create({
   shell: {
     minHeight: '100vh',
     color: colors.textPrimary,
-    fontFamily: "'DM Sans', system-ui, -apple-system, sans-serif",
+    fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
     position: 'relative',
     boxSizing: 'border-box',
   },
@@ -118,6 +119,33 @@ const styles = stylex.create({
 export default function App() {
   // NEW DEFAULT: Horizon Dark Mode (isDark = true)
   const [isDark, setIsDark] = useState(true);
+  const [userRole, setUserRole] = useState<UserRole | null>(() => {
+    try {
+      const saved = sessionStorage.getItem('sf499p_role');
+      return saved === 'admin' || saved === 'guest' ? saved : null;
+    } catch {
+      return null;
+    }
+  });
+  const isReadOnly = userRole !== 'admin';
+
+  const handleAuthenticated = useCallback((role: UserRole) => {
+    setUserRole(role);
+    try {
+      sessionStorage.setItem('sf499p_role', role);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleSignOut = useCallback(() => {
+    setUserRole(null);
+    try {
+      sessionStorage.removeItem('sf499p_role');
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
   const [page, setPage] = useState<RoutePage>(() => parseRouteFromHash());
   const [model, setModel] = useState<ModelChoice>('helium');
   const [thinking, setThinking] = useState<ThinkingLevel>('high');
@@ -432,6 +460,10 @@ export default function App() {
   }, [page, refreshHistory]);
 
   const handleSaveSession = async () => {
+    if (isReadOnly) {
+      setNotice('Guest mode is read-only. Sign in as Admin to save sessions.');
+      return;
+    }
     if (!runData) return;
     const stamp = new Date().toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
     const heading = `${query.trim().slice(0, 56)} · ${stamp}`;
@@ -486,6 +518,10 @@ export default function App() {
   };
 
   const handleSaveSettings = async (updated: SettingsPayload) => {
+    if (isReadOnly) {
+      setNotice('Guest mode is read-only. Sign in as Admin to update settings.');
+      return;
+    }
     const saved = await saveSettings(updated);
     setSettings(saved);
     setModel(saved.default_model);
@@ -503,6 +539,21 @@ export default function App() {
     page !== 'history' &&
     page !== 'settings';
 
+  if (!userRole) {
+    return (
+      <div
+        {...stylex.props(isDark && darkTheme, styles.shell)}
+        style={{ colorScheme: isDark ? 'dark' : 'light' }}
+      >
+        <div className="horizon-backdrop" aria-hidden="true">
+          <div className="horizon-stars" />
+          <div className="horizon-orb" />
+        </div>
+        <ProfileGate isDark={isDark} onAuthenticated={handleAuthenticated} />
+      </div>
+    );
+  }
+
   if (useMobileWrapper) {
     return (
       <div
@@ -516,6 +567,8 @@ export default function App() {
         <MobileAppWrapper
           isDark={isDark}
           onToggleTheme={() => setIsDark((d) => !d)}
+          userRole={userRole}
+          onSignOut={handleSignOut}
           steps={steps}
           runData={runData}
           nodeCount={nodeCount}
@@ -764,6 +817,30 @@ export default function App() {
               {isDark ? <Moon size={13} /> : <Sun size={13} />}
               {isDark ? 'Dark' : 'Light'}
             </button>
+            <button
+              type="button"
+              className="liquid-glass-subtle toggle-squash"
+              onClick={handleSignOut}
+              title={isReadOnly ? 'Guest (Read-Only) — click to switch profile' : 'Admin — click to sign out'}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                height: '34px',
+                padding: '0 10px',
+                borderRadius: '11px',
+                color: isReadOnly ? 'var(--ki-muted)' : 'var(--ki-warm)',
+                fontSize: '11px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                fontFamily: 'var(--ki-font-mono)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {isReadOnly ? <User size={12} /> : <Shield size={12} />}
+              {isReadOnly ? 'Guest' : 'Admin'}
+              <LogOut size={11} style={{ opacity: 0.7 }} />
+            </button>
           </div>
         </header>
       )}
@@ -846,6 +923,7 @@ export default function App() {
               zenMode={zenMode}
               onToggleZen={() => setZenMode((z) => !z)}
               onMetricsUpdate={setKiStats}
+              isReadOnly={isReadOnly}
             />
           </div>
         ) : (
@@ -861,18 +939,34 @@ export default function App() {
                   sessions={historySessions}
                   onContinueSession={handleContinueSession}
                   onEditSession={async (id, title) => {
+                    if (isReadOnly) {
+                      setNotice('Guest mode is read-only. Sign in as Admin to rename sessions.');
+                      return;
+                    }
                     await updateHistorySession(id, { title });
                     refreshHistory();
                   }}
                   onTogglePause={async (id, nextStatus) => {
+                    if (isReadOnly) {
+                      setNotice('Guest mode is read-only. Sign in as Admin to modify sessions.');
+                      return;
+                    }
                     await updateHistorySession(id, { status: nextStatus });
                     refreshHistory();
                   }}
                   onDeleteSession={async (id) => {
+                    if (isReadOnly) {
+                      setNotice('Guest mode is read-only. Sign in as Admin to delete sessions.');
+                      return;
+                    }
                     await deleteHistorySession(id);
                     refreshHistory();
                   }}
                   onClearAll={async () => {
+                    if (isReadOnly) {
+                      setNotice('Guest mode is read-only. Sign in as Admin to clear history.');
+                      return;
+                    }
                     await clearAllHistory();
                     refreshHistory();
                   }}
