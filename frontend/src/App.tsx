@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { Command, Moon, PlugZap, Sun } from 'lucide-react';
+import { Command, Download, MessageSquare, Moon, PlugZap, Plus, Sun } from 'lucide-react';
 import {
   clearAllHistory,
   deleteHistorySession,
@@ -22,7 +22,6 @@ import { AgentBentoGrid } from './components/AgentBentoGrid';
 import { ChatSidebar } from './components/ChatSidebar';
 import { CommandPalette } from './components/CommandPalette';
 import { DualKGViewer } from './components/DualKGViewer';
-import { FloatingTopBar } from './components/FloatingTopBar';
 import { HeroCommandCard } from './components/HeroCommandCard';
 import { HistoryPage } from './components/HistoryPage';
 import { HomeCommandView } from './components/HomeCommandView';
@@ -496,8 +495,6 @@ export default function App() {
   const studioInitialTab: StudioTab =
     page === 'code' ? 'code' : page === 'citations' ? 'citations' : 'document';
   const showKIStudio = page === 'ki-studio' || page === 'code' || page === 'citations';
-  const topBarPage: 'workspace' | 'history' | 'settings' =
-    page === 'history' ? 'history' : page === 'settings' ? 'settings' : 'workspace';
 
   const modelLabel = `Gemini 4 ${model.charAt(0).toUpperCase() + model.slice(1)}`;
 
@@ -581,8 +578,8 @@ export default function App() {
       {/* Slim Frosted Left Vertical Icon Rail (Desktop) + Bottom Dock (Mobile) */}
       {!zenMode && <HorizonIconRail page={page} onNavigate={navigate} isDark={isDark} />}
 
-      {/* Unified Professional Liquid-Glass Topbar on Home, KI-Studio, Code & Citations */}
-      {(page === 'home' || showKIStudio) && !zenMode && (
+      {/* Unified Liquid-Glass Topbar across ALL pages */}
+      {!zenMode && (
         <header
           className="liquid-glass ki-studio-topbar"
           style={{
@@ -614,16 +611,93 @@ export default function App() {
               }}
             >
               {page === 'home'
-                ? 'KI-Labs'
-                : page === 'citations'
-                  ? 'Citation Studio'
-                  : page === 'code'
-                    ? 'Code Studio'
-                    : 'KI-Studio'}
+                ? 'Project SF 499p'
+                : page === 'kg-lab'
+                  ? 'KG Lab'
+                  : page === 'citations'
+                    ? 'Citation Studio'
+                    : page === 'code'
+                      ? 'Code Studio'
+                      : page === 'history'
+                        ? 'History'
+                        : page === 'settings'
+                          ? 'Settings'
+                          : 'KI-Studio'}
             </span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+            {page === 'kg-lab' && (
+              <>
+                <button
+                  type="button"
+                  className="liquid-glass-subtle toggle-squash"
+                  onClick={handleNewSurvey}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    height: '34px',
+                    padding: '0 11px',
+                    borderRadius: '11px',
+                    color: 'var(--ki-text)',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <Plus size={13} />
+                  New Survey
+                </button>
+                <button
+                  type="button"
+                  className="liquid-glass-subtle toggle-squash"
+                  disabled={!runData}
+                  onClick={() => handleDownloadFormat('zip')}
+                  title="Download bundle (.zip)"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    height: '34px',
+                    padding: '0 11px',
+                    borderRadius: '11px',
+                    color: 'var(--ki-text)',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    cursor: runData ? 'pointer' : 'not-allowed',
+                    opacity: runData ? 1 : 0.5,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <Download size={13} />
+                  Export
+                </button>
+                <button
+                  type="button"
+                  className="liquid-glass-subtle toggle-squash"
+                  onClick={() => setChatOpen((c) => !c)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    height: '34px',
+                    padding: '0 11px',
+                    borderRadius: '11px',
+                    color: 'var(--ki-text)',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    borderColor: chatOpen ? 'var(--ki-warm)' : undefined,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <MessageSquare size={13} />
+                  {chatOpen ? 'Hide Chat' : 'Chat'}
+                </button>
+              </>
+            )}
             <button
               type="button"
               className="liquid-glass-subtle toggle-squash"
@@ -692,29 +766,6 @@ export default function App() {
             </button>
           </div>
         </header>
-      )}
-
-      {/* Existing SF-499p FloatingTopBar refined inside KG Lab / History / Settings */}
-      {(page === 'kg-lab' || page === 'history' || page === 'settings') && !zenMode && (
-        <FloatingTopBar
-          isDark={isDark}
-          onToggleDark={() => setIsDark((d) => !d)}
-          page={topBarPage}
-          onSetPage={(p) => navigate(p === 'workspace' ? 'kg-lab' : p)}
-          model={model}
-          onChangeModel={setModel}
-          thinking={thinking}
-          onChangeThinking={setThinking}
-          chatOpen={chatOpen}
-          onToggleChat={() => setChatOpen((c) => !c)}
-          onNewSurvey={handleNewSurvey}
-          runId={runData?.run_id || null}
-          oauthToken={oauthToken}
-          llmStatus={runData?.llm_status || null}
-          onDownloadFormat={handleDownloadFormat}
-          onExportWorkspace={handleExportWorkspace}
-          onSaveSession={handleSaveSession}
-        />
       )}
 
       {/* Main Content Area offset smoothly from floating left dock */}
