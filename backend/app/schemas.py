@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-ModelChoice = Literal["hydrogen", "neon", "carbon", "argon"]
+ModelChoice = Literal["helium", "neon", "carbon", "argon"]
 ThinkingLevel = Literal["low", "medium", "high", "xhigh"]
 
 
@@ -76,7 +76,7 @@ class PromptTemplatesConfig(BaseModel):
 
 class SettingsPayload(BaseModel):
     google_oauth_client_id: str = ""
-    default_model: ModelChoice = "hydrogen"
+    default_model: ModelChoice = "helium"
     default_thinking_level: ThinkingLevel = "high"
     max_citation_depth: int = Field(default=1, ge=1, le=2)
     prefer_apple_foundation_models: bool = True
@@ -118,7 +118,7 @@ class PipelineRequest(BaseModel):
     seed_references: List[ReferenceItem] = Field(default_factory=list)
     deep_scrape: bool = False
     citation_depth: int = Field(default=1, ge=1, le=2)
-    model_choice: ModelChoice = "hydrogen"
+    model_choice: ModelChoice = "helium"
     thinking_level: ThinkingLevel = "high"
     force_local: bool = False
 
@@ -167,7 +167,7 @@ class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1)
     node_id: Optional[str] = None
     history: List[ChatTurn] = Field(default_factory=list)
-    model_choice: ModelChoice = "hydrogen"
+    model_choice: ModelChoice = "helium"
     thinking_level: ThinkingLevel = "medium"
     force_local: bool = False
 

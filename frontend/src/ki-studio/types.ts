@@ -51,7 +51,11 @@ export interface TextMetrics {
   lockedTokensCount: number;
   integrityPass: boolean;
   integrityNote: string;
-  humanScore: number; // 0..100 composite index
+  humanScore: number; // 0..100 composite human-likeness index
+  aiRiskScore: number; // 0..100 estimated AI/formulaic risk score (lower is better)
+  aiVerdict: 'PASS' | 'REVIEW' | 'FLAGGED';
+  aiSignalCount: number;
+  detectedSignals: string[];
 }
 
 export interface PipelineConfig {

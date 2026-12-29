@@ -15,7 +15,7 @@ from app.config import settings_manager
 from app.schemas import LLMStatusInfo
 
 MODEL_MAP: Dict[str, str] = {
-    "hydrogen": "gemini-4-hydrogen",
+    "helium": "gemini-4-helium",
     "neon": "gemini-4-neon",
     "carbon": "gemini-4-carbon",
     "argon": "gemini-4-argon",
@@ -218,7 +218,7 @@ async def generate_with_cascade(
     *,
     system_prompt: str,
     user_prompt: str,
-    model_choice: str = "hydrogen",
+    model_choice: str = "helium",
     thinking_level: str = "high",
     oauth_token: Optional[str] = None,
     force_local: bool = False,
@@ -231,7 +231,7 @@ async def generate_with_cascade(
     3. Native Apple FoundationModels on macOS Apple Silicon (or custom local URL if configured)
     4. Grounded deterministic offline synthesizer (never crashes pipeline)
     """
-    model_id = MODEL_MAP.get(model_choice.lower(), "gemini-4-hydrogen")
+    model_id = MODEL_MAP.get(model_choice.lower(), "gemini-4-helium")
     fallback_reasons = []
     settings = settings_manager.load()
 

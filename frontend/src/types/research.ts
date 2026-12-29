@@ -1,4 +1,4 @@
-export type ModelChoice = 'hydrogen' | 'neon' | 'carbon' | 'argon';
+export type ModelChoice = 'helium' | 'neon' | 'carbon' | 'argon';
 export type ThinkingLevel = 'low' | 'medium' | 'high' | 'xhigh';
 
 export interface ReferenceItem {

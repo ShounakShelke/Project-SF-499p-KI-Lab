@@ -5,8 +5,6 @@ import {
   Circle,
   Command,
   FileCode2,
-  FileText,
-  FolderArchive,
   Network,
   Sparkles,
   Upload,
@@ -50,13 +48,13 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
   nodeCount,
   edgeCount,
   paperCount,
-  recentSessions,
-  recentDocs,
+  recentSessions: _recentSessions,
+  recentDocs: _recentDocs,
   bridgeHealth,
   oauthActive,
-  lastIntegrityPct,
+  lastIntegrityPct: _lastIntegrityPct,
   lastHumanScore,
-  lastWatermarksPurged,
+  lastWatermarksPurged: _lastWatermarksPurged,
   activeModelLabel,
   onNavigate,
   onQuickResearch,
@@ -64,12 +62,11 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
   onQuickUploadFile,
   onOpenPalette,
   onOpenBridgeDrawer,
-  onOpenSession,
+  onOpenSession: _onOpenSession,
 }) => {
   const [omnibar, setOmnibar] = useState('');
   const [modes, setModes] = useState(QUICK_MODES_INITIAL);
   const [intensityPreset, setIntensityPreset] = useState<25 | 60 | 90>(60);
-  const [timelineExpanded, setTimelineExpanded] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const greeting = useMemo(() => {
@@ -90,7 +87,6 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
   const doneSteps = steps.filter((s) => s.status === 'done').length;
   const activeModes = modes.filter((m) => m.active).length;
 
-  const gaugePct = Math.max(20, Math.min(100, lastIntegrityPct || 96));
   const ringScore = Math.max(12, Math.min(100, lastHumanScore || intensityPreset));
   const radius = 36;
   const circumference = 2 * Math.PI * radius;
@@ -117,16 +113,6 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
     const f = e.dataTransfer.files?.[0];
     if (f) onQuickUploadFile(f);
   };
-
-  const weekStrip = useMemo(() => {
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const todayIdx = (new Date().getDay() + 6) % 7;
-    return days.map((d, i) => ({
-      day: d,
-      active: i === todayIdx,
-      count: i === todayIdx ? recentDocs.length + recentSessions.length : (i * 2) % 4,
-    }));
-  }, [recentDocs.length, recentSessions.length]);
 
   const bridgeDotColor = bridgeHealth?.ok
     ? '#34D399'
@@ -178,39 +164,41 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
           }}
         >
           <span>{dateLine}</span>
-          <span style={{ opacity: 0.45 }}>·</span>
-          <button
-            type="button"
-            onClick={onOpenBridgeDrawer}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--ki-text)',
-              fontFamily: 'var(--ki-font-mono)',
-              fontSize: '11.5px',
-              cursor: 'pointer',
-              padding: 0,
-            }}
-          >
-            <span
-              className="status-dot-pulse"
-              style={{
-                width: '7px',
-                height: '7px',
-                borderRadius: '999px',
-                background: bridgeDotColor,
-                display: 'inline-block',
-              }}
-            />
-            {bridgeHealth?.ok
-              ? `Bridge :${bridgeHealth.port || 8787} · ${bridgeHealth.agyAvailable ? 'agy Ready' : 'Gemini Ready'}`
-              : oauthActive
-                ? 'Google OAuth Active'
-                : 'Offline Zero-AI Ready'}
-          </button>
+          {(bridgeHealth?.ok || oauthActive) && (
+            <>
+              <span style={{ opacity: 0.45 }}>·</span>
+              <button
+                type="button"
+                onClick={onOpenBridgeDrawer}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--ki-text)',
+                  fontFamily: 'var(--ki-font-mono)',
+                  fontSize: '11.5px',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
+              >
+                <span
+                  className="status-dot-pulse"
+                  style={{
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '999px',
+                    background: bridgeDotColor,
+                    display: 'inline-block',
+                  }}
+                />
+                {bridgeHealth?.ok
+                  ? `Bridge :${bridgeHealth.port || 8787} · ${bridgeHealth.agyAvailable ? 'agy Ready' : 'Gemini Ready'}`
+                  : 'Google OAuth Active'}
+              </button>
+            </>
+          )}
           <span style={{ opacity: 0.45 }}>·</span>
           <span>{activeModelLabel}</span>
           <span style={{ opacity: 0.45 }}>·</span>
@@ -360,13 +348,13 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
         </div>
       </div>
 
-      {/* Bottom Intense 5-Widget Glass Bento Dock */}
+      {/* Bottom Clean 4-Widget Liquid-Glass Bento Dock */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <div
           className="ki-home-widgets"
           style={{
             display: 'grid',
-            gridTemplateColumns: '1.15fr 1.15fr 1.05fr 1.05fr 0.78fr',
+            gridTemplateColumns: '1.15fr 1.25fr 1.1fr 0.85fr',
             gap: '14px',
             alignItems: 'stretch',
           }}
@@ -513,101 +501,7 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
             </div>
           </div>
 
-          {/* Widget 3: Integrity & Watermark Shield Vessel (Vertical Animated Liquid Gauge!) */}
-          <div
-            className="liquid-glass glass-card-interactive"
-            style={{
-              borderRadius: '22px',
-              padding: '18px',
-              display: 'flex',
-              alignItems: 'flex-end',
-              gap: '14px',
-              minHeight: '190px',
-              position: 'relative',
-            }}
-          >
-            {/* Glass Vessel */}
-            <div
-              style={{
-                width: '68px',
-                height: '158px',
-                marginTop: '-28px',
-                borderRadius: '10px 10px 18px 18px',
-                border: isDark ? '1.5px solid rgba(182,206,224,0.45)' : '1.5px solid rgba(29,76,114,0.35)',
-                background: isDark ? 'rgba(6, 14, 24, 0.5)' : 'rgba(220, 232, 242, 0.36)',
-                position: 'relative',
-                overflow: 'hidden',
-                flexShrink: 0,
-                boxShadow: 'inset 0 2px 14px rgba(255,255,255,0.14)',
-              }}
-            >
-              <div
-                style={{
-                  position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: `${gaugePct}%`,
-                  background: isDark
-                    ? 'linear-gradient(180deg, rgba(169,206,232,0.88) 0%, rgba(74,132,182,0.92) 60%, rgba(30,72,112,0.95) 100%)'
-                    : 'linear-gradient(180deg, rgba(111,162,200,0.88) 0%, rgba(29,76,114,0.92) 100%)',
-                  transition: 'height 0.6s cubic-bezier(0.22,1,0.36,1)',
-                }}
-              >
-                <div
-                  className="liquid-wave"
-                  style={{
-                    position: 'absolute',
-                    top: '-6px',
-                    left: '-10%',
-                    width: '140%',
-                    height: '12px',
-                    borderRadius: '50%',
-                    background: 'rgba(255, 255, 255, 0.34)',
-                  }}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
-              <span style={{ fontSize: '11px', fontFamily: 'var(--ki-font-mono)', color: 'var(--ki-muted)' }}>
-                Shield
-              </span>
-              <div style={{ fontFamily: 'var(--ki-font-display)', fontSize: '30px', fontWeight: 700, lineHeight: 1 }}>
-                {gaugePct}%
-              </div>
-              <span style={{ fontSize: '11px', color: 'var(--ki-muted)' }}>
-                {lastWatermarksPurged} purged
-              </span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginTop: '8px' }}>
-                {[
-                  { label: '+.tex', icon: FileText },
-                  { label: '+.docx', icon: Upload },
-                  { label: '+.zip', icon: FolderArchive },
-                ].map((chip) => (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    onClick={() => fileRef.current?.click()}
-                    style={{
-                      padding: '4px 8px',
-                      borderRadius: '999px',
-                      border: '1px solid var(--ki-glass-border)',
-                      background: 'rgba(142, 184, 216, 0.14)',
-                      color: 'var(--ki-text)',
-                      fontFamily: 'var(--ki-font-mono)',
-                      fontSize: '10.5px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Widget 4: Quick Pipeline Modes Checklist */}
+          {/* Widget 3: Quick Pipeline Modes Checklist */}
           <div
             className="liquid-glass glass-card-interactive"
             style={{
@@ -750,104 +644,6 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
               ))}
             </div>
           </div>
-        </div>
-
-        {/* Bottom Peeking Timeline & Recent Sessions Rail */}
-        <div
-          className="liquid-glass"
-          style={{
-            borderRadius: '16px',
-            padding: timelineExpanded ? '14px 18px' : '9px 18px',
-            transition: 'all 0.25s ease',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setTimelineExpanded((v) => !v)}
-            style={{
-              width: '100%',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--ki-text)',
-              cursor: 'pointer',
-              padding: 0,
-            }}
-          >
-            <div style={{ display: 'flex', gap: 'clamp(14px, 4vw, 44px)', overflowX: 'auto' }}>
-              {weekStrip.map((w) => (
-                <span
-                  key={w.day}
-                  style={{
-                    fontFamily: 'var(--ki-font-mono)',
-                    fontSize: '11.5px',
-                    fontWeight: w.active ? 700 : 500,
-                    color: w.active ? 'var(--ki-warm)' : 'var(--ki-muted)',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {w.day} {w.count > 0 ? `· ${w.count}` : ''}
-                </span>
-              ))}
-            </div>
-            <span style={{ fontFamily: 'var(--ki-font-mono)', fontSize: '10.5px', color: 'var(--ki-muted)' }}>
-              {timelineExpanded ? 'Hide Activity ▾' : 'Recent Runs ▴'}
-            </span>
-          </button>
-
-          {timelineExpanded && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginTop: '12px' }}>
-              {recentSessions.slice(0, 3).map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => onOpenSession(s.id)}
-                  style={{
-                    textAlign: 'left',
-                    padding: '10px 12px',
-                    borderRadius: '12px',
-                    border: '1px solid var(--ki-glass-border)',
-                    background: 'rgba(142,184,216,0.08)',
-                    color: 'var(--ki-text)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <div style={{ fontSize: '12px', fontWeight: 600 }}>{s.title}</div>
-                  <div style={{ fontSize: '10.5px', fontFamily: 'var(--ki-font-mono)', color: 'var(--ki-muted)', marginTop: '2px' }}>
-                    KG · {s.node_count} nodes · {s.paper_count} papers
-                  </div>
-                </button>
-              ))}
-              {recentDocs.slice(0, 3).map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => onNavigate('ki-studio')}
-                  style={{
-                    textAlign: 'left',
-                    padding: '10px 12px',
-                    borderRadius: '12px',
-                    border: '1px solid var(--ki-glass-border)',
-                    background: 'rgba(244,206,159,0.08)',
-                    color: 'var(--ki-text)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <div style={{ fontSize: '12px', fontWeight: 600 }}>{d.title}</div>
-                  <div style={{ fontSize: '10.5px', fontFamily: 'var(--ki-font-mono)', color: 'var(--ki-muted)', marginTop: '2px' }}>
-                    KI-Studio · {d.file_type.toUpperCase()} · {d.status}
-                  </div>
-                </button>
-              ))}
-              {recentSessions.length === 0 && recentDocs.length === 0 && (
-                <div style={{ fontSize: '12px', color: 'var(--ki-muted)' }}>
-                  No saved cloud sessions yet — launch a research query or save a KI-Studio draft to sync with RedAnt93.
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </div>
     </div>

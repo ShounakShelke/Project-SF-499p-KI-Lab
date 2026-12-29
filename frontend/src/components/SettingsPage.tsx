@@ -286,7 +286,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 onChange={(e) => setDraft({ ...draft, default_model: e.target.value as ModelChoice })}
                 {...stylex.props(styles.input)}
               >
-                <option value="hydrogen">gemini-4-hydrogen (Balanced Daily Driver)</option>
+                <option value="helium">gemini-4-helium (Balanced Daily Driver)</option>
                 <option value="neon">gemini-4-neon (Frontier Intelligence · Paid)</option>
                 <option value="carbon">gemini-4-carbon (Max Reasoning)</option>
                 <option value="argon">gemini-4-argon (Fast Interactive)</option>
@@ -303,7 +303,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
-                <option value="xhigh">XHigh (Hydrogen/Neon)</option>
+                <option value="xhigh">XHigh (Helium/Neon)</option>
               </select>
             </label>
 

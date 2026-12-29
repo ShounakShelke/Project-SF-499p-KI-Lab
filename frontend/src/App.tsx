@@ -81,7 +81,7 @@ const styles = stylex.create({
   shell: {
     minHeight: '100vh',
     color: colors.textPrimary,
-    fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
+    fontFamily: "'DM Sans', system-ui, -apple-system, sans-serif",
     position: 'relative',
     boxSizing: 'border-box',
   },
@@ -120,7 +120,7 @@ export default function App() {
   // NEW DEFAULT: Horizon Dark Mode (isDark = true)
   const [isDark, setIsDark] = useState(true);
   const [page, setPage] = useState<RoutePage>(() => parseRouteFromHash());
-  const [model, setModel] = useState<ModelChoice>('hydrogen');
+  const [model, setModel] = useState<ModelChoice>('helium');
   const [thinking, setThinking] = useState<ThinkingLevel>('high');
   const [chatOpen, setChatOpen] = useState(true);
 
@@ -581,115 +581,164 @@ export default function App() {
       {/* Slim Frosted Left Vertical Icon Rail (Desktop) + Bottom Dock (Mobile) */}
       {!zenMode && <HorizonIconRail page={page} onNavigate={navigate} isDark={isDark} />}
 
-      {/* Minimal Floating Utility Cluster on Home & KI-Studio (keeps horizon sky open!) */}
+      {/* Unified Professional Liquid-Glass Topbar on Home, KI-Studio, Code & Citations */}
       {(page === 'home' || showKIStudio) && !zenMode && (
-        <div
+        <header
+          className="liquid-glass ki-studio-topbar"
           style={{
             position: 'fixed',
-            top: '16px',
-            right: '18px',
-            zIndex: 62,
+            top: '14px',
+            left: '100px',
+            right: '16px',
+            maxWidth: '1440px',
+            marginInline: 'auto',
+            height: '58px',
+            borderRadius: '18px',
+            paddingInline: '16px',
+            zIndex: 58,
             display: 'flex',
             alignItems: 'center',
-            gap: '8px',
+            justifyContent: 'space-between',
+            gap: '12px',
           }}
         >
-          <button
-            type="button"
-            className="liquid-glass toggle-squash"
-            onClick={() => setBridgeDrawerOpen(true)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '7px 12px',
-              borderRadius: '999px',
-              color: 'var(--ki-text)',
-              fontSize: '11.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              fontFamily: 'var(--ki-font-mono)',
-            }}
-          >
-            <PlugZap size={13} style={{ color: bridgeHealth?.ok ? 'var(--ki-ok)' : 'var(--ki-warm)' }} />
-            {bridgeHealth?.ok ? 'Bridge ON' : 'Bridge'}
-          </button>
-          <button
-            type="button"
-            className="liquid-glass toggle-squash"
-            onClick={() => setPaletteOpen(true)}
-            aria-label="Open Command Palette"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '7px 10px',
-              borderRadius: '999px',
-              color: 'var(--ki-text)',
-              fontSize: '11.5px',
-              cursor: 'pointer',
-              fontFamily: 'var(--ki-font-mono)',
-            }}
-          >
-            <Command size={13} />K
-          </button>
-          <button
-            type="button"
-            className="liquid-glass toggle-squash"
-            onClick={() => setIsDark((d) => !d)}
-            aria-label="Toggle Horizon Theme"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '7px 12px',
-              borderRadius: '999px',
-              color: 'var(--ki-text)',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            {isDark ? <Sun size={14} /> : <Moon size={14} />}
-            {isDark ? 'Light' : 'Dark'}
-          </button>
-        </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+            <span
+              style={{
+                fontFamily: 'var(--ki-font-display)',
+                fontWeight: 700,
+                fontSize: '14.5px',
+                letterSpacing: '-0.02em',
+                color: 'var(--ki-text)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {page === 'home'
+                ? 'KI-Lab Workspace'
+                : page === 'citations'
+                  ? 'Citation Studio'
+                  : page === 'code'
+                    ? 'Code Studio'
+                    : 'KI-Studio'}
+            </span>
+            <span style={{ opacity: 0.3, fontSize: '13px' }}>/</span>
+            <span
+              style={{
+                fontFamily: 'var(--ki-font-mono)',
+                fontSize: '11px',
+                color: 'var(--ki-muted)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {modelLabel}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+            <button
+              type="button"
+              className="liquid-glass-subtle toggle-squash"
+              onClick={() => setBridgeDrawerOpen(true)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                height: '34px',
+                padding: '0 12px',
+                borderRadius: '11px',
+                color: 'var(--ki-text)',
+                fontSize: '11.5px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                fontFamily: 'var(--ki-font-mono)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <PlugZap size={13} style={{ color: bridgeHealth?.ok ? 'var(--ki-ok)' : 'var(--ki-warm)' }} />
+              {bridgeHealth?.ok ? 'Bridge ON' : 'Bridge'}
+            </button>
+            <button
+              type="button"
+              className="liquid-glass-subtle toggle-squash"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open Command Palette"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                height: '34px',
+                padding: '0 11px',
+                borderRadius: '11px',
+                color: 'var(--ki-text)',
+                fontSize: '11.5px',
+                cursor: 'pointer',
+                fontFamily: 'var(--ki-font-mono)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Command size={13} />K
+            </button>
+            <button
+              type="button"
+              className="liquid-glass-subtle toggle-squash"
+              onClick={() => setIsDark((d) => !d)}
+              aria-label={isDark ? 'Dark mode active. Switch to Light mode' : 'Light mode active. Switch to Dark mode'}
+              title={isDark ? 'Dark mode is ON (click for Light)' : 'Light mode is ON (click for Dark)'}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                height: '34px',
+                padding: '0 12px',
+                borderRadius: '11px',
+                color: 'var(--ki-text)',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {isDark ? <Moon size={13} /> : <Sun size={13} />}
+              {isDark ? 'Dark' : 'Light'}
+            </button>
+          </div>
+        </header>
       )}
 
-      {/* Existing SF-499p FloatingTopBar preserved verbatim inside KG Lab / History / Settings */}
+      {/* Existing SF-499p FloatingTopBar refined inside KG Lab / History / Settings */}
       {(page === 'kg-lab' || page === 'history' || page === 'settings') && !zenMode && (
-        <div style={{ paddingLeft: '74px' }}>
-          <FloatingTopBar
-            isDark={isDark}
-            onToggleDark={() => setIsDark((d) => !d)}
-            page={topBarPage}
-            onSetPage={(p) => navigate(p === 'workspace' ? 'kg-lab' : p)}
-            model={model}
-            onChangeModel={setModel}
-            thinking={thinking}
-            onChangeThinking={setThinking}
-            chatOpen={chatOpen}
-            onToggleChat={() => setChatOpen((c) => !c)}
-            onNewSurvey={handleNewSurvey}
-            runId={runData?.run_id || null}
-            oauthToken={oauthToken}
-            llmStatus={runData?.llm_status || null}
-            onDownloadFormat={handleDownloadFormat}
-            onExportWorkspace={handleExportWorkspace}
-            onSaveSession={handleSaveSession}
-          />
-        </div>
+        <FloatingTopBar
+          isDark={isDark}
+          onToggleDark={() => setIsDark((d) => !d)}
+          page={topBarPage}
+          onSetPage={(p) => navigate(p === 'workspace' ? 'kg-lab' : p)}
+          model={model}
+          onChangeModel={setModel}
+          thinking={thinking}
+          onChangeThinking={setThinking}
+          chatOpen={chatOpen}
+          onToggleChat={() => setChatOpen((c) => !c)}
+          onNewSurvey={handleNewSurvey}
+          runId={runData?.run_id || null}
+          oauthToken={oauthToken}
+          llmStatus={runData?.llm_status || null}
+          onDownloadFormat={handleDownloadFormat}
+          onExportWorkspace={handleExportWorkspace}
+          onSaveSession={handleSaveSession}
+        />
       )}
 
-      {/* Main Content Area offset smoothly from left Icon Rail */}
+      {/* Main Content Area offset smoothly from floating left dock */}
       <div
         className="ki-main-with-rail"
         style={{
           position: 'relative',
           zIndex: 10,
-          paddingLeft: zenMode ? '0px' : '90px',
+          paddingLeft: zenMode ? '0px' : '100px',
           paddingRight: zenMode ? '0px' : '16px',
-          paddingTop: page === 'kg-lab' || page === 'history' || page === 'settings' ? '88px' : '12px',
+          paddingTop: zenMode ? '0px' : '84px',
           paddingBottom: '36px',
           minHeight: '100vh',
         }}
@@ -744,7 +793,7 @@ export default function App() {
             />
           </div>
         ) : showKIStudio ? (
-          <div style={{ maxWidth: '1440px', marginInline: 'auto', paddingTop: zenMode ? 0 : '36px' }}>
+          <div style={{ maxWidth: '1440px', marginInline: 'auto', paddingTop: zenMode ? 0 : '6px' }}>
             <KIStudioWorkspace
               initialTab={studioInitialTab}
               initialText={kiInitialText}

@@ -20,41 +20,42 @@ const styles = stylex.create({
   bar: {
     position: 'fixed',
     top: '14px',
-    left: 'calc(50% + 37px)',
-    transform: 'translateX(-50%)',
-    width: 'min(1340px, calc(96vw - 74px))',
-    minHeight: '56px',
+    left: '100px',
+    right: '16px',
+    maxWidth: '1440px',
+    marginInline: 'auto',
+    height: '58px',
     backgroundColor: colors.bgFloatingBar,
-    backdropFilter: 'blur(14px)',
-    borderWidth: '1.5px',
+    backdropFilter: 'blur(24px) saturate(160%)',
+    borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: colors.borderCrisp,
-    borderRadius: '999px',
+    borderRadius: '18px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '10px',
-    paddingInline: '18px',
-    paddingBlock: '6px',
-    zIndex: 60,
+    paddingInline: '16px',
+    zIndex: 58,
     boxSizing: 'border-box',
-    flexWrap: 'wrap',
+    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16), 0 14px 36px rgba(2,6,14,0.22)',
   },
   group: {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    flexWrap: 'wrap',
+    minWidth: 0,
   },
   brand: {
     display: 'flex',
     alignItems: 'center',
-    gap: '9px',
+    gap: '10px',
     fontWeight: 700,
     fontSize: '13px',
-    letterSpacing: '0.06em',
+    letterSpacing: '-0.01em',
     cursor: 'pointer',
     color: colors.textPrimary,
+    whiteSpace: 'nowrap',
   },
   pillBtn: {
     display: 'inline-flex',
@@ -63,14 +64,16 @@ const styles = stylex.create({
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: colors.borderCrisp,
-    borderRadius: '999px',
-    padding: '6px 12px',
+    borderRadius: '11px',
+    padding: '6px 11px',
     fontSize: '12px',
     fontWeight: 600,
     cursor: 'pointer',
     backgroundColor: colors.bgCard,
     color: colors.textPrimary,
     fontFamily: 'inherit',
+    whiteSpace: 'nowrap',
+    height: '34px',
   },
   pillActive: {
     backgroundColor: colors.accentPillActive,
@@ -236,7 +239,7 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
     : llmStatus?.reason || 'Using local macOS Apple FoundationModels fallback when unauthenticated.';
 
   const modelLabelMap: Record<ModelChoice, string> = {
-    hydrogen: 'Gemini 4 Hydrogen',
+    helium: 'Gemini 4 Helium',
     neon: 'Gemini 4 Neon',
     carbon: 'Gemini 4 Carbon',
     argon: 'Gemini 4 Argon',
@@ -258,12 +261,12 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
             <circle cx="21" cy="6" r="2.6" fill="#1E463A" stroke="currentColor" strokeWidth="1.2" />
             <circle cx="22" cy="15" r="2.6" fill="#E5CE9A" stroke="currentColor" strokeWidth="1.2" />
           </svg>
-          <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
-            <span style={{ fontSize: '20px', fontWeight: 800, letterSpacing: '-0.02em' }}>
-              Project-SF-499p-KI-Lab
+          <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
+            <span style={{ fontSize: '14.5px', fontWeight: 700, letterSpacing: '-0.02em', fontFamily: 'var(--ki-font-display)' }}>
+              KI-Lab
             </span>
-            <span style={{ fontSize: '11px', fontFamily: 'ui-monospace, monospace', opacity: 0.8 }}>
-              KI-LAB · KG &amp; STUDIO
+            <span style={{ fontSize: '9.5px', fontFamily: 'var(--ki-font-mono)', opacity: 0.72, letterSpacing: '0.06em' }}>
+              SF-499P · KG
             </span>
           </div>
         </div>
@@ -283,7 +286,7 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
                   MODEL
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                  {(['hydrogen', 'neon', 'carbon', 'argon'] as ModelChoice[]).map((m) => (
+                  {(['helium', 'neon', 'carbon', 'argon'] as ModelChoice[]).map((m) => (
                     <button
                       key={m}
                       type="button"
@@ -451,9 +454,15 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
           )}
         </div>
 
-        <button type="button" {...stylex.props(styles.pillBtn)} onClick={onToggleDark} aria-label="Toggle Theme">
-          {isDark ? <Sun size={14} /> : <Moon size={14} />}
-          {isDark ? 'Light' : 'Dark'}
+        <button
+          type="button"
+          {...stylex.props(styles.pillBtn)}
+          onClick={onToggleDark}
+          aria-label={isDark ? 'Dark mode active. Switch to Light mode' : 'Light mode active. Switch to Dark mode'}
+          title={isDark ? 'Dark mode is ON (click for Light)' : 'Light mode is ON (click for Dark)'}
+        >
+          {isDark ? <Moon size={13} /> : <Sun size={13} />}
+          {isDark ? 'Dark' : 'Light'}
         </button>
 
         <button

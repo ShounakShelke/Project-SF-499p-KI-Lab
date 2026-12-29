@@ -43,7 +43,7 @@ class HistoryStore:
                     title TEXT NOT NULL,
                     query TEXT NOT NULL,
                     status TEXT NOT NULL DEFAULT 'active',
-                    model_choice TEXT NOT NULL DEFAULT 'hydrogen',
+                    model_choice TEXT NOT NULL DEFAULT 'helium',
                     thinking_level TEXT NOT NULL DEFAULT 'high',
                     node_count INTEGER NOT NULL DEFAULT 0,
                     edge_count INTEGER NOT NULL DEFAULT 0,

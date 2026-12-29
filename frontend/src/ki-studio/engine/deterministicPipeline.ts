@@ -35,48 +35,99 @@ export const DEFAULT_PIPELINE_CONFIG: PipelineConfig = {
 };
 
 const CLICHE_REPLACEMENTS: Array<[RegExp, string[]]> = [
-  [/\bIt is worth noting that\b/gi, ['Notably,', 'In practice,', 'A key observation is that']],
-  [/\bIt is important to note that\b/gi, ['Importantly,', 'Crucially,', 'One should recognize that']],
-  [/\bIn today's fast-paced world,?\b/gi, ['In current practice,', 'Today,', 'In modern settings,']],
+  [/\bIt is worth noting that\b/gi, ['Notably,', 'In practice,', 'One observation is that']],
+  [/\bIt is important to note that\b/gi, ['Importantly,', 'Crucially,', 'Note that']],
+  [/\bIn today's fast-paced world,?\s*/gi, ['Today, ', 'In current practice, ', 'In modern settings, ']],
   [/\bIn the realm of\b/gi, ['Within', 'Across', 'In']],
-  [/\bdelve(?:s|d)? into\b/gi, ['examine', 'investigate', 'analyze', 'probe']],
+  [/\bdelving into\b/gi, ['examining', 'investigating', 'analyzing']],
+  [/\bdelves into\b/gi, ['examines', 'investigates', 'analyzes']],
+  [/\bdelved into\b/gi, ['examined', 'investigated', 'analyzed']],
+  [/\bdelve into\b/gi, ['examine', 'investigate', 'analyze', 'probe']],
   [/\btapestry of\b/gi, ['mix of', 'combination of', 'range of']],
-  [/\btestament to\b/gi, ['evidence of', 'indication of', 'reflection of']],
+  [/\ba testament to\b/gi, ['evidence of', 'proof of', 'a clear sign of']],
+  [/\btestament to\b/gi, ['evidence of', 'reflection of']],
   [/\bgame[- ]changer\b/gi, ['major advance', 'turning point', 'significant shift']],
   [/\bplays a (?:crucial|vital|pivotal) role in\b/gi, ['strongly shapes', 'directly drives', 'anchors']],
-  [/\bleverag(?:e|es|ing|ed)\b/gi, ['use', 'apply', 'employ', 'draw on']],
-  [/\butiliz(?:e|es|ing|ed)\b/gi, ['use', 'apply', 'adopt']],
+  [/\bleveraging\b/gi, ['using', 'applying', 'drawing on']],
+  [/\bleverages\b/gi, ['uses', 'applies', 'draws on']],
+  [/\bleveraged\b/gi, ['used', 'applied', 'drew on']],
+  [/\bleverage\b/gi, ['use', 'apply', 'draw on']],
+  [/\butilizing\b/gi, ['using', 'applying', 'adopting']],
+  [/\butilizes\b/gi, ['uses', 'applies', 'adopts']],
+  [/\butilized\b/gi, ['used', 'applied', 'adopted']],
+  [/\butilize\b/gi, ['use', 'apply', 'adopt']],
   [/\ba plethora of\b/gi, ['many', 'numerous', 'a wide set of']],
   [/\bseamlessly\b/gi, ['smoothly', 'cleanly', 'directly']],
+  [/\bseamless\b/gi, ['smooth', 'direct', 'clean']],
   [/\bcomprehensive overview\b/gi, ['broad review', 'structured summary', 'thorough survey']],
   [/\bmeticulously\b/gi, ['carefully', 'systematically', 'precisely']],
   [/\bundeniably\b/gi, ['clearly', 'plainly', 'measurably']],
-  [/\bIn conclusion,?\b/gi, ['Taken together,', 'Overall,', 'In summary,']],
+  [/\bstate[- ]of[- ]the[- ]art\b/gi, ['leading', 'current best', 'recent high-performing']],
+  [/\bcutting[- ]edge\b/gi, ['modern', 'recent', 'advanced']],
+  [/\bmulti[- ]faceted\b/gi, ['layered', 'multi-part', 'varied']],
+  [/\bparadigm shift\b/gi, ['major shift', 'structural change', 'broad transition']],
+  [/\bserves as\b/gi, ['acts as', 'works as', 'functions as']],
+  [/\baims to\b/gi, ['works to', 'tries to', 'sets out to']],
+  [/\bseeks to\b/gi, ['tries to', 'works to', 'plans to']],
+  [/\bis designed to\b/gi, ['works to', 'is built to']],
+  [/\bis intended to\b/gi, ['is meant to', 'helps to']],
+  [/\bunderscores\b/gi, ['highlights', 'stresses', 'points to']],
+  [/\bunderscored\b/gi, ['highlighted', 'stressed', 'noted']],
+  [/\bunderscore\b/gi, ['highlight', 'stress', 'point to']],
+  [/\bfosters\b/gi, ['encourages', 'supports', 'builds']],
+  [/\bfostered\b/gi, ['encouraged', 'supported', 'built']],
+  [/\bfostering\b/gi, ['encouraging', 'supporting', 'building']],
+  [/\bfoster\b/gi, ['encourage', 'support', 'build']],
+  [/\bmitigating\b/gi, ['reducing', 'curbing', 'limiting']],
+  [/\bmitigates\b/gi, ['reduces', 'curbs', 'limits']],
+  [/\bmitigated\b/gi, ['reduced', 'curbed', 'limited']],
+  [/\bmitigate\b/gi, ['reduce', 'curb', 'limit']],
+  [/\bintricate\b/gi, ['complex', 'detailed', 'layered']],
+  [/\bpivotal\b/gi, ['key', 'central', 'decisive']],
+  [/\btransformative\b/gi, ['far-reaching', 'major', 'notable']],
+  [/\bIn conclusion,\s*taken together,\s*/gi, ['Taken together, ']],
+  [/\bIn conclusion,?\s*/gi, ['Taken together, ', 'In summary, ', 'Overall, ']],
+  [/\bquestionaires\b/gi, ['questionnaires']],
+  [/\btraceable inference chains\b/gi, ['traceable inference chain']],
+  [/\bso this shift will raise\b/gi, ['this shift raised']],
+  [/\bAfter that the\b/gi, ['Next, the']],
+  [/\bAs next the\b/gi, ['Next, the']],
+  [/\bAt first,\s*/g, ['First, ']],
+  [/\band those are paired with\b/gi, ['paired with']],
+  [/\bwhich was paired Qwen/g, ['pairing Qwen']],
 ];
 
 // PDTB 2.0 discourse connective families (anti-repetition rotation)
 const PDTB_FAMILIES: Array<{ match: RegExp; options: string[] }> = [
-  { match: /\bFurthermore,\s+/g, options: ['Beyond this, ', 'In parallel, ', 'Added to this, ', 'Equally, '] },
+  { match: /\bFurthermore,\s+/g, options: ['Beyond this, ', 'In parallel, ', 'Added to this, ', 'Next, '] },
   { match: /\bMoreover,\s+/g, options: ['On top of that, ', 'Likewise, ', 'Even further, ', 'Also, '] },
-  { match: /\bAdditionally,\s+/g, options: ['Alongside this, ', 'As well, ', 'Further, ', 'In addition, '] },
+  { match: /\bAdditionally,\s+/g, options: ['Alongside this, ', 'As well, ', 'Further, ', 'Separately, '] },
   { match: /\bHowever,\s+/g, options: ['Still, ', 'By contrast, ', 'Even so, ', 'Yet '] },
   { match: /\bNevertheless,\s+/g, options: ['Despite this, ', 'All the same, ', 'Still, '] },
-  { match: /\bTherefore,\s+/g, options: ['Consequently, ', 'As a result, ', 'Hence, ', 'Thus, '] },
+  { match: /\bNonetheless,\s+/g, options: ['Even so, ', 'Still, ', 'Yet '] },
+  { match: /\bTherefore,\s+/g, options: ['As a result, ', 'Hence, ', 'Thus, ', 'So, '] },
   { match: /\bConsequently,\s+/g, options: ['Accordingly, ', 'For that reason, ', 'Thus, '] },
   { match: /\bSpecifically,\s+/g, options: ['In particular, ', 'More concretely, ', 'Namely, '] },
   { match: /\bFor example,\s+/g, options: ['For instance, ', 'As an illustration, ', 'To illustrate, '] },
-  { match: /\bSubsequently,\s+/g, options: ['Next, ', 'Afterward, ', 'Following this, '] },
+  { match: /\bSubsequently,\s+/g, options: ['Next, ', 'Afterward, ', 'Later, '] },
+  { match: /\bNotably,\s+/g, options: ['In fact, ', 'Markedly, ', 'Worth noting, '] },
+  { match: /\bImportantly,\s+/g, options: ['Key here, ', 'Critically, ', 'In practice, '] },
+  { match: /\bFinally,\s+/g, options: ['Lastly, ', 'In the final step, ', 'At the end, '] },
 ];
 
 // Register-safe synonym banks (1:1 FIFO queue prevents echoing same substitute)
 const SYNONYM_BANK: Record<RegisterType, Record<string, string[]>> = {
   academic: {
     demonstrate: ['show', 'indicate', 'establish', 'confirm'],
+    demonstrated: ['showed', 'indicated', 'confirmed'],
+    demonstrates: ['shows', 'indicates', 'confirms'],
     significant: ['substantial', 'notable', 'meaningful', 'marked'],
-    methodology: ['approach', 'method', 'procedure', 'framework'],
+    methodology: ['approach', 'method', 'procedure', 'design'],
     evaluate: ['assess', 'examine', 'test', 'measure'],
-    facilitate: ['support', 'enable', 'aid', 'streamline'],
+    evaluated: ['assessed', 'tested', 'measured'],
+    facilitate: ['support', 'enable', 'aid', 'help'],
     enhance: ['improve', 'strengthen', 'raise', 'refine'],
+    enhanced: ['improved', 'strengthened', 'refined'],
     subsequent: ['later', 'following', 'ensuing'],
     numerous: ['many', 'several', 'multiple'],
     obtain: ['acquire', 'collect', 'derive', 'gather'],
@@ -84,8 +135,24 @@ const SYNONYM_BANK: Record<RegisterType, Record<string, string[]>> = {
     optimal: ['best', 'preferred', 'ideal'],
     indicates: ['suggests', 'signals', 'reflects', 'points to'],
     achieve: ['reach', 'attain', 'deliver'],
+    achieved: ['reached', 'attained', 'recorded'],
     novel: ['new', 'fresh', 'distinctive'],
     crucial: ['central', 'key', 'essential', 'decisive'],
+    comprehensive: ['broad', 'thorough', 'detailed'],
+    utilizing: ['using', 'applying', 'running'],
+    utilized: ['used', 'applied', 'drew on'],
+    employing: ['using', 'applying', 'running'],
+    employed: ['used', 'applied'],
+    exhibit: ['show', 'display'],
+    exhibits: ['shows', 'displays'],
+    exhibiting: ['showing', 'displaying'],
+    suffice: ['are enough', 'hold up'],
+    suffices: ['is enough', 'holds up'],
+    prior: ['earlier', 'previous'],
+    modest: ['small', 'limited', 'moderate'],
+    curated: ['selected', 'assembled', 'vetted'],
+    consolidation: ['combining', 'unifying'],
+    consolidated: ['combined', 'unified'],
   },
   medical: {
     demonstrate: ['show', 'reveal', 'indicate'],
@@ -383,16 +450,22 @@ export function runDeterministicPipeline(
       if (line.trim().length < 80 || line.includes('⟦KI_LOCK_') && line.trim().startsWith('⟦KI_LOCK_')) {
         return line;
       }
-      // Split overly long balanced clauses at ", which " or "; however, " periodically for variance
+      // Split overly long balanced clauses at ", which ", ", while ", ", whereas ", or "; however/therefore,"
       let out = line;
-      if (out.length > 180) {
+      if (out.length > 165) {
         out = out.replace(/,\s+which\s+([a-z]+)/, (_, v) => {
           c10++;
           return `. This ${v}`;
         });
       }
-      if (cfg.intensity >= 0.7 && out.length > 150) {
-        out = out.replace(/;\s+(therefore|thus|consequently),\s+/i, (_, conn) => {
+      if (out.length > 175) {
+        out = out.replace(/,\s+whereas\s+([a-z]+)/, (_, v) => {
+          c10++;
+          return `. By contrast, ${v}`;
+        });
+      }
+      if (cfg.intensity >= 0.55 && out.length > 140) {
+        out = out.replace(/;\s+(therefore|thus|consequently|however),\s+/i, (_, conn) => {
           c10++;
           return `. ${conn[0].toUpperCase() + conn.slice(1)}, `;
         });
@@ -439,9 +512,15 @@ export function runDeterministicPipeline(
     detail: `Diversified ${c11} repeated paragraph opener(s).`,
   });
 
-  // Stage 12: Register Calibration (remove double spaces introduced by rules)
+  // Stage 12: Register Calibration (clean duplicate punctuation/spaces/chained openers introduced by rules)
   const t12 = performance.now();
-  text = text.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:!?])/g, '$1');
+  text = text
+    .replace(/,\s*,+/g, ',')
+    .replace(/\b(In fact|Notably|Importantly|Crucially|Key here),\s+(Today|In current practice|In modern settings|In practice),/gi, '$1,')
+    .replace(/\b(Beyond this|On top of that|Alongside this|Added to this),\s+(Key here|Critically|In practice|Notably),/gi, '$1,')
+    .replace(/\bIn practice,\s+in today's\b/gi, 'Today')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/ +([,.;:!?])/g, '$1');
   auditLog.push({
     stage: 12,
     name: 'Register Calibration',

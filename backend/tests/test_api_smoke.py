@@ -23,7 +23,7 @@ def test_end_to_end_smoke(monkeypatch):
         json={
             "query": "Graph-Grounded LLM Reasoning",
             "deep_scrape": False,
-            "model_choice": "hydrogen",
+            "model_choice": "helium",
             "thinking_level": "high",
             "force_local": True,
         },
@@ -78,7 +78,7 @@ def test_end_to_end_smoke(monkeypatch):
             "session_id": run_id,
             "title": "Saved Test Session",
             "query": "Graph-Grounded LLM Reasoning",
-            "model_choice": "hydrogen",
+            "model_choice": "helium",
             "thinking_level": "high",
             "chat_history": [],
         },

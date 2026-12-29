@@ -2,9 +2,11 @@
 
 :root {
   --ki-canvas: #F6F5F1;
-  --ki-card: rgba(255, 255, 255, 0.88);
-  --ki-glass-border: rgba(20, 37, 54, 0.16);
-  --ki-glass-highlight: rgba(255, 255, 255, 0.9);
+  --ki-card: rgba(255, 255, 255, 0.72);
+  --ki-card-strong: rgba(255, 255, 255, 0.84);
+  --ki-glass-border: rgba(20, 37, 54, 0.14);
+  --ki-glass-border-strong: rgba(20, 37, 54, 0.22);
+  --ki-glass-highlight: rgba(255, 255, 255, 0.96);
   --ki-text: #0E1A26;
   --ki-muted: #4B6175;
   --ki-sky: #2E6E9E;
@@ -14,16 +16,18 @@
   --ki-ok: #047857;
   --ki-warn: #B45309;
   --ki-danger: #DC2626;
-  --ki-font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --ki-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --ki-font-display: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+  --ki-font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
   --ki-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 [data-theme='dark'] {
   --ki-canvas: #050709;
-  --ki-card: rgba(9, 17, 27, 0.62);
-  --ki-glass-border: rgba(160, 200, 232, 0.18);
-  --ki-glass-highlight: rgba(244, 206, 159, 0.18);
+  --ki-card: rgba(11, 20, 32, 0.54);
+  --ki-card-strong: rgba(14, 24, 38, 0.72);
+  --ki-glass-border: rgba(182, 212, 236, 0.18);
+  --ki-glass-border-strong: rgba(210, 228, 244, 0.28);
+  --ki-glass-highlight: rgba(255, 246, 234, 0.16);
   --ki-text: #F3EDE4;
   --ki-muted: #99B6CD;
   --ki-sky: #6FA2C8;
@@ -123,21 +127,55 @@ html, body {
   opacity: 0.25;
 }
 
-/* Liquid Glass surface matching design.md #24 */
+/* Liquid Glass surface — crisp frosted refraction with specular rim */
 .liquid-glass {
   background: var(--ki-card);
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
   border: 1px solid var(--ki-glass-border);
   box-shadow:
     inset 0 1px 0 0 var(--ki-glass-highlight),
-    0 18px 46px rgba(2, 6, 12, 0.24);
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
+    0 16px 44px rgba(2, 6, 14, 0.28);
+}
+
+.liquid-glass-subtle {
+  background: rgba(142, 184, 216, 0.08);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--ki-glass-border);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
 }
 
 [data-theme='light'] .liquid-glass {
+  background: var(--ki-card);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 0 rgba(20, 37, 54, 0.04),
     0 12px 32px rgba(14, 26, 38, 0.08);
+}
+
+[data-theme='light'] .liquid-glass-subtle {
+  background: rgba(255, 255, 255, 0.56);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+}
+
+.ki-glass-input {
+  background: rgba(5, 11, 18, 0.34);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--ki-glass-border);
+  color: var(--ki-text);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+[data-theme='light'] .ki-glass-input {
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ki-text);
+}
+
+.ki-glass-input:focus {
+  border-color: var(--ki-sky-soft);
 }
 
 /* Hover lift & subtle sheen */
@@ -207,8 +245,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
   }
   .ki-main-with-rail {
-    padding-left: 16px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    padding-top: 82px !important;
     padding-bottom: 88px !important;
+  }
+  .ki-studio-topbar {
+    left: 12px !important;
+    right: 12px !important;
   }
   .ki-hide-mobile {
     display: none !important;

@@ -50,7 +50,9 @@ const boxStyle: React.CSSProperties = {
   padding: '18px',
   border: '1px solid var(--ki-glass-border)',
   background: 'var(--ki-card)',
-  backdropFilter: 'blur(16px)',
+  backdropFilter: 'blur(22px) saturate(150%)',
+  WebkitBackdropFilter: 'blur(22px) saturate(150%)',
+  boxShadow: 'inset 0 1px 0 0 var(--ki-glass-highlight), 0 14px 36px rgba(2, 6, 14, 0.18)',
 };
 
 const pillStyle = (active = false): React.CSSProperties => ({

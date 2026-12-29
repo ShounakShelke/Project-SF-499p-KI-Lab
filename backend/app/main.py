@@ -409,7 +409,7 @@ async def save_history_session(payload: Dict[str, Any]) -> Dict[str, Any]:
         title=str(payload.get("title") or run_data.get("query") or "Saved Research Session"),
         query=str(payload.get("query") or run_data.get("query") or ""),
         status=str(payload.get("status") or "active"),
-        model_choice=str(payload.get("model_choice") or "hydrogen"),
+        model_choice=str(payload.get("model_choice") or "helium"),
         thinking_level=str(payload.get("thinking_level") or "high"),
         run_data=run_data,
         chat_history=payload.get("chat_history") or [],
@@ -463,7 +463,7 @@ async def ki_studio_refine(
         raise HTTPException(status_code=400, detail="Text is required for refinement.")
     register = str(payload.get("register") or "academic")
     persona = str(payload.get("persona") or "")
-    model_choice = str(payload.get("model_choice") or "hydrogen")
+    model_choice = str(payload.get("model_choice") or "helium")
     thinking_level = str(payload.get("thinking_level") or "medium")
     force_local = bool(payload.get("force_local", False))
     token = _extract_bearer(authorization)

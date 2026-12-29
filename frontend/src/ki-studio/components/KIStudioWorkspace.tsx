@@ -3,13 +3,12 @@ import {
   Check,
   Copy,
   Download,
-  Maximize2,
-  Minimize2,
   Play,
   PlugZap,
   Save,
   ShieldCheck,
   Sparkles,
+  Trash2,
   Upload,
 } from 'lucide-react';
 import type {
@@ -225,6 +224,20 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
     setStatusNote(`Saved draft "${saved.item.title}" to ${saved.backend.toUpperCase()}.`);
   };
 
+  const handleClear = () => {
+    setInputText('');
+    setOutputText('');
+    setDocxBlobOut(null);
+    setDocxParagraphs(0);
+    setBeforeMetrics(null);
+    setAfterMetrics(null);
+    setAuditLog([]);
+    setFilename('untitled.tex');
+    setStatusNote(null);
+    setViewMode('split');
+    setProviderLabel('Pure Deterministic (Browser RAM)');
+  };
+
   const handleDownloadOutput = () => {
     if (fileType === 'docx' && docxBlobOut) {
       triggerBlobDownload(docxBlobOut, `ki_${filename}`);
@@ -329,16 +342,6 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
           >
             <ShieldCheck size={13} style={{ verticalAlign: '-2px', marginRight: '4px' }} />
             {zeroRetention ? 'Zero-Retention' : 'Auto-Save DB'}
-          </button>
-
-          <button
-            type="button"
-            style={tabBtn(zenMode)}
-            onClick={onToggleZen}
-            aria-label={zenMode ? 'Exit Zen Mode' : 'Maximize Zen Mode'}
-          >
-            {zenMode ? <Minimize2 size={13} style={{ verticalAlign: '-2px', marginRight: '4px' }} /> : <Maximize2 size={13} style={{ verticalAlign: '-2px', marginRight: '4px' }} />}
-            {zenMode ? 'Restore' : 'Maximize'}
           </button>
         </div>
       </div>
@@ -476,18 +479,34 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
               <button type="button" style={tabBtn(viewMode === 'diff')} onClick={() => setViewMode('diff')}>Diff</button>
               <button
                 type="button"
-                disabled={processing}
+                onClick={handleClear}
+                title="Clear editor, output, and telemetry"
+                style={{
+                  ...tabBtn(false),
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  color: 'var(--ki-muted)',
+                }}
+              >
+                <Trash2 size={13} />
+                Clear
+              </button>
+              <button
+                type="button"
+                disabled={processing || !inputText.trim()}
                 onClick={() => void handleRun()}
                 className="toggle-squash"
                 style={{
                   padding: '9px 18px',
-                  borderRadius: '999px',
+                  borderRadius: '11px',
                   border: 'none',
                   background: 'var(--ki-warm)',
                   color: '#081018',
                   fontWeight: 700,
                   fontSize: '12.5px',
-                  cursor: 'pointer',
+                  cursor: inputText.trim() ? 'pointer' : 'not-allowed',
+                  opacity: inputText.trim() ? 1 : 0.55,
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
@@ -499,26 +518,152 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
             </div>
           </div>
 
-          {/* Rolling Telemetry Bar */}
-          {afterMetrics && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
-              {[
-                ['Human Index', `${beforeMetrics?.humanScore ?? '—'} → ${afterMetrics.humanScore}`],
-                ['Burstiness (σ/μ)', `${beforeMetrics?.burstiness ?? '—'} → ${afterMetrics.burstiness}`],
-                ['Lexical TTR', `${afterMetrics.lexicalDiversityTTR}`],
-                ['Tokens Locked', `${afterMetrics.lockedTokensCount}`],
-                ['Watermarks Purged', `${afterMetrics.watermarksPurged}`],
-                ['Integrity Gate', afterMetrics.integrityPass ? '100% PASS' : 'ROLLBACK'],
-              ].map(([label, val]) => (
-                <div key={label} className="liquid-glass" style={{ borderRadius: '14px', padding: '12px 14px' }}>
-                  <div style={{ fontFamily: 'var(--ki-font-mono)', fontSize: '10px', color: 'var(--ki-muted)', letterSpacing: '0.06em' }}>
-                    {label}
+          {/* Square-type Shield & Telemetry Strip */}
+          {afterMetrics ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
+                {(() => {
+                  const riskColor =
+                    afterMetrics.aiRiskScore >= 52
+                      ? 'var(--ki-danger)'
+                      : afterMetrics.aiRiskScore >= 28
+                        ? 'var(--ki-warn)'
+                        : 'var(--ki-ok)';
+                  const cards: Array<[string, string, string?]> = [
+                    ['AI Risk Score', `${beforeMetrics?.aiRiskScore ?? '—'}% → ${afterMetrics.aiRiskScore}%`, riskColor],
+                    ['Verdict', afterMetrics.aiVerdict, riskColor],
+                    ['Human Index', `${beforeMetrics?.humanScore ?? '—'} → ${afterMetrics.humanScore}`],
+                    ['Burstiness (σ/μ)', `${beforeMetrics?.burstiness ?? '—'} → ${afterMetrics.burstiness}`],
+                    ['Lexical MATTR', `${beforeMetrics?.lexicalDiversityTTR ?? '—'} → ${afterMetrics.lexicalDiversityTTR}`],
+                    ['Token Lock', afterMetrics.integrityPass ? `${afterMetrics.lockedTokensCount} OK` : 'ROLLBACK', afterMetrics.integrityPass ? 'var(--ki-sky-soft)' : 'var(--ki-danger)'],
+                  ];
+                  return cards.map(([label, val, color]) => (
+                    <div
+                      key={label}
+                      className="liquid-glass"
+                      style={{
+                        borderRadius: '14px',
+                        padding: '14px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        minHeight: '78px',
+                      }}
+                    >
+                      <div style={{ fontFamily: 'var(--ki-font-mono)', fontSize: '10px', color: 'var(--ki-muted)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                        {label}
+                      </div>
+                      <div style={{ fontFamily: 'var(--ki-font-display)', fontSize: '19px', fontWeight: 700, marginTop: '6px', color: color || 'var(--ki-text)' }}>
+                        {val}
+                      </div>
+                    </div>
+                  ));
+                })()}
+              </div>
+
+              {(beforeMetrics?.detectedSignals?.length || afterMetrics.detectedSignals.length) ? (
+                <div
+                  className="liquid-glass-subtle"
+                  style={{
+                    borderRadius: '14px',
+                    padding: '10px 14px',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontSize: '11.5px',
+                  }}
+                >
+                  <span style={{ fontFamily: 'var(--ki-font-mono)', color: 'var(--ki-muted)', fontSize: '10.5px' }}>
+                    SIGNALS ({beforeMetrics?.aiSignalCount ?? 0} → {afterMetrics.aiSignalCount}):
+                  </span>
+                  {afterMetrics.detectedSignals.length > 0 ? (
+                    afterMetrics.detectedSignals.map((sig) => (
+                      <span
+                        key={sig}
+                        style={{
+                          padding: '3px 9px',
+                          borderRadius: '8px',
+                          border: '1px solid var(--ki-glass-border)',
+                          background: 'rgba(248, 113, 113, 0.12)',
+                          color: 'var(--ki-text)',
+                          fontFamily: 'var(--ki-font-mono)',
+                          fontSize: '10.5px',
+                        }}
+                      >
+                        {sig}
+                      </span>
+                    ))
+                  ) : (
+                    <span style={{ color: 'var(--ki-ok)', fontFamily: 'var(--ki-font-mono)', fontSize: '11px' }}>
+                      No major AI formulaic signals remaining.
+                    </span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
+              {/* Compact square-type Shield & quick format upload card */}
+              <div
+                className="liquid-glass"
+                style={{
+                  borderRadius: '16px',
+                  padding: '14px 16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '14px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div
+                    style={{
+                      width: '48px',
+                      height: '48px',
+                      borderRadius: '12px',
+                      border: '1px solid var(--ki-glass-border)',
+                      background: 'linear-gradient(145deg, rgba(111, 162, 200, 0.34), rgba(29, 76, 114, 0.42))',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <ShieldCheck size={22} style={{ color: 'var(--ki-sky-soft)' }} />
                   </div>
-                  <div style={{ fontFamily: 'var(--ki-font-display)', fontSize: '18px', fontWeight: 700, marginTop: '3px', color: label === 'Integrity Gate' && afterMetrics.integrityPass ? 'var(--ki-ok)' : 'var(--ki-text)' }}>
-                    {val}
+                  <div>
+                    <div style={{ fontFamily: 'var(--ki-font-mono)', fontSize: '10px', color: 'var(--ki-muted)', letterSpacing: '0.06em' }}>
+                      SHIELD READY
+                    </div>
+                    <div style={{ fontFamily: 'var(--ki-font-display)', fontSize: '15px', fontWeight: 700 }}>
+                      {inputText.trim() ? 'Ready to Analyze' : 'Drop or Paste Text'}
+                    </div>
                   </div>
                 </div>
-              ))}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', justifyContent: 'flex-end' }}>
+                  {['+.tex', '+.docx', '+.zip'].map((ext) => (
+                    <button
+                      key={ext}
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      style={{
+                        padding: '5px 9px',
+                        borderRadius: '9px',
+                        border: '1px solid var(--ki-glass-border)',
+                        background: 'rgba(142, 184, 216, 0.12)',
+                        color: 'var(--ki-text)',
+                        fontFamily: 'var(--ki-font-mono)',
+                        fontSize: '10.5px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {ext}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
@@ -557,13 +702,11 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
                   onChange={(e) => setInputText(e.target.value)}
                   aria-label="KI-Studio Input Text"
                   placeholder="Paste text/LaTeX or drag & drop .tex / .docx / .md / .zip..."
+                  className="ki-glass-input"
                   style={{
                     minHeight: '390px',
                     width: '100%',
                     borderRadius: '12px',
-                    border: '1px solid var(--ki-glass-border)',
-                    background: 'rgba(5, 11, 18, 0.34)',
-                    color: 'var(--ki-text)',
                     padding: '12px',
                     fontFamily: 'var(--ki-font-mono)',
                     fontSize: '12.5px',
@@ -613,14 +756,12 @@ export const KIStudioWorkspace: React.FC<KIStudioWorkspaceProps> = ({
                   readOnly
                   value={outputText}
                   aria-label="KI-Studio Output Text"
-                  placeholder="Refined output appears here with 100% locked-token preservation..."
+                  placeholder="Refined output appears here with AI risk scoring and locked-token protection..."
+                  className="ki-glass-input"
                   style={{
                     minHeight: '390px',
                     width: '100%',
                     borderRadius: '12px',
-                    border: '1px solid var(--ki-glass-border)',
-                    background: 'rgba(5, 11, 18, 0.34)',
-                    color: 'var(--ki-text)',
                     padding: '12px',
                     fontFamily: 'var(--ki-font-mono)',
                     fontSize: '12.5px',

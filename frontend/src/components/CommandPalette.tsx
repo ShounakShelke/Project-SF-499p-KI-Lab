@@ -61,7 +61,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       { id: 'bridge', label: 'Connect Local Gemini / agy Bridge', kbd: 'L', icon: PlugZap, run: onOpenBridge },
       { id: 'theme', label: isDark ? 'Switch to Horizon Daylight Light' : 'Switch to Horizon Dark Mode', kbd: 'T', icon: isDark ? Sun : Moon, run: onToggleTheme },
       ...(onToggleZen
-        ? [{ id: 'zen', label: 'Toggle KI-Studio Zen / Maximize Mode', kbd: 'Z', icon: Maximize2, run: onToggleZen }]
+        ? [{ id: 'zen', label: 'Toggle KI-Studio Focus Mode', kbd: 'Z', icon: Maximize2, run: onToggleZen }]
         : []),
     ],
     [isDark, onNavigate, onOpenBridge, onToggleTheme, onToggleZen],

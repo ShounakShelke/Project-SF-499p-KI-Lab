@@ -117,7 +117,7 @@ export async function runHybridPipeline(opts: HybridRunOptions): Promise<HybridR
           text: shieldedPayload,
           register: opts.config.register,
           persona: opts.fileType === 'code' ? opts.config.codePersona : '',
-          model_choice: opts.modelChoice || 'hydrogen',
+          model_choice: opts.modelChoice || 'helium',
           thinking_level: opts.thinkingLevel || 'medium',
         }),
       });
