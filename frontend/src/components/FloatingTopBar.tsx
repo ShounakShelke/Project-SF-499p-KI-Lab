@@ -260,10 +260,10 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
           </svg>
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
             <span style={{ fontSize: '20px', fontWeight: 800, letterSpacing: '-0.02em' }}>
-              Project SF-499p
+              Project-SF-499p-KI-Lab
             </span>
             <span style={{ fontSize: '11px', fontFamily: 'ui-monospace, monospace', opacity: 0.8 }}>
-              ASTRYX-KG LAB
+              KI-LAB · KG &amp; STUDIO
             </span>
           </div>
         </div>

@@ -73,7 +73,7 @@ def main() -> int:
 
         opener = urllib.request.build_opener(NoRedirect)
         try:
-            opener.open(f"{BRIDGE_URL}/connect?return=https://shounakshelke.github.io/Project-SF-499p-Astryx-KG-Lab/%23/ki-studio")
+            opener.open(f"{BRIDGE_URL}/connect?return=https://shounakshelke.github.io/Project-SF-499p-KI-Lab/%23/ki-studio")
         except urllib.error.HTTPError as e:
             loc = e.headers.get("Location", "")
             assert e.code == 302 and "ki_bridge_token=" in loc, f"Bad redirect: {e.code} {loc}"

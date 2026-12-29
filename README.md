@@ -1,4 +1,4 @@
-# Project SF-499p · Astryx-KG Lab & KI-Studio
+# Project-SF-499p-KI-Lab
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
@@ -12,7 +12,7 @@
 
 An atmospheric academic research, knowledge-graph verification, and document-refinement suite uniting:
 - **Horizon Command Hub** — Default **Horizon Dark** gradient workspace (with matched **Horizon Daylight Light** toggle), slim frosted left icon rail, dynamic greeting, smart omnibar, 5 live glass Bento widgets, `⌘K` Command Palette, and recent-runs timeline strip.
-- **Astryx-KG Lab** — 5-agent **LangGraph + NetworkX + FastAPI** literature discovery, dual interactive Knowledge Graph viewer (**Cytoscape + Force-Graph 2D**), graph-grounded Copilot chat with immutable provenance trace IDs, reproducibility audit checklists, Pytest + Jupyter bundle exports, and Google Workspace (Drive / Docs / Sheets) exports.
+- **KG Research Lab** — 5-agent **LangGraph + NetworkX + FastAPI** literature discovery, dual interactive Knowledge Graph viewer (**Cytoscape + Force-Graph 2D**), graph-grounded Copilot chat with immutable provenance trace IDs, reproducibility audit checklists, Pytest + Jupyter bundle exports, and Google Workspace (Drive / Docs / Sheets) exports.
 - **KI-Studio** — Maximized **15-Stage Hybrid Document & Code Refinement Engine** that runs 100% offline in browser RAM (**Pure Deterministic Zero-AI Mode**) or connects optionally to **Gemini** (Google OAuth 2.0, local `gcloud` ADC, Apple On-Device `FoundationModels`, or direct key) and **Antigravity (`agy`)** via a secure loopback bridge (`127.0.0.1:8787`).
 - **Dual Persistence & Cloud Sync** — Local **SQLite** (`backend/data/history.db`) paired with namespaced **Supabase Postgres** tables inside `Project RedAnt93` (`sf499p_*` and `ki_studio_*`) with full CRUD across sessions, drafts, revision snapshots, citations, and custom presets.
 
@@ -24,7 +24,7 @@ An atmospheric academic research, knowledge-graph verification, and document-ref
 flowchart LR
   subgraph FE["Frontend · React 19 + Vite 6 + StyleX"]
     HOME["Horizon Command Hub (/#/ )"]
-    KG_UI["Astryx-KG Lab (/#/kg-lab)"]
+    KG_UI["KG Research Lab (/#/kg-lab)"]
     KI_UI["KI-Studio 15-Stage (/#/ki-studio)"]
     CODE_UI["Code Comment Engine (/#/code)"]
     CITE_UI["Citation Studio (/#/citations)"]
@@ -98,8 +98,8 @@ flowchart LR
 - **What it shows:** Uploading a full Word manuscript (`Paper-2.docx`) triggers the browser-native `jszip` + `DOMParser` **OOXML run-level engine** without leaving RAM.
 - **Key elements:** Processes `word/document.xml` paragraphs in place (excluding nested `<w:p>` duplication), locks `1,632` protected spans (numbers, dates, DOIs, URLs), scrubs hidden `docProps/` generator markers, keeps styles/fonts/tables/headers intact, displays `100% PASS` on the Integrity Gate, and enables one-click `.docx` export.
 
-#### 6. Astryx-KG Lab Restyled in Horizon Dark
-![Astryx-KG Lab Horizon Dark](docs/screenshots/v2_kg_lab_dark.png)
+#### 6. KG Research Lab Restyled in Horizon Dark
+![KG Research Lab Horizon Dark](docs/screenshots/v2_kg_lab_dark.png)
 - **What it shows:** Navigating to `KG Lab` preserves the complete existing SF-499p multi-agent research workspace, now seamlessly unified with the Horizon icon rail, offset `FloatingTopBar`, Horizon sky-blue/sand Bento cards, and glassmorphic **Graph-Grounded Chat** sidebar.
 - **Key elements:** Research query command bar, Seed Survey PDF uploader, Auto-Find Top Survey, Deep Scrape toggle, 4 KPI snapshot cards, 5-agent Process Blueprint, and the connected NetworkX Knowledge Graph canvas below.
 
@@ -114,7 +114,7 @@ flowchart LR
 
 ---
 
-### Previous Release — Core Astryx-KG Lab (`v1` Editorial Views)
+### Previous Release — Core KG Research Lab (`v1` Editorial Views)
 
 #### 8. Classic Editorial Light Mode Workspace (Full Pipeline Run)
 ![Classic Light Workspace](docs/screenshots/ui_light_workspace.png)
@@ -169,7 +169,7 @@ Additional KI-Studio modules:
 - **Custom Presets & Locked Glossary:** Save/load/delete custom stage masks, intensity sliders, voice targets, and protected domain terms that are never rewritten.
 - **Zero-Retention Default & Zen Maximize Mode:** Runs strictly in transient browser RAM by default; toggle **Maximize** for a `100vw × 100vh` distraction-free editor or opt in to save drafts & revision snapshots.
 
-### B. Astryx-KG Lab — 5-Agent Research & Provenance Pipeline
+### B. KG Research Lab — 5-Agent Research & Provenance Pipeline
 1. **Agent 01 · Academic Crawler:** Queries 9 open APIs (Semantic Scholar, OpenAlex, CORE, arXiv, Crossref, ACL Anthology, NeurIPS, ScienceOpen, ScienceDirect OA), optional Seed Survey PDF parser (`pypdf`), and on-demand Playwright deep scraper.
 2. **Agent 02 · KG & Tracer:** Builds a typed `nx.DiGraph` (`Survey`, `Paper`, `Dataset`, `Model`, `Metric`, `CodeRepo`) with `SURVEYS`, `CITES`, `EXTENDS`, `EVALUATED_ON`, `IMPLEMENTS`, and `MEASURES` edges and immutable `TraceEntry` records.
 3. **Agent 03 · Literature Review:** Thematic consensus synthesis citing every claim inline via clickable `[PaperID]` tags.
@@ -220,15 +220,15 @@ Local SQLite mirror lives in `backend/data/history.db` (`backend/app/db/history.
 
 ### Run Locally (Full Stack)
 ```bash
-git clone https://github.com/ShounakShelke/Project-SF-499p-Astryx-KG-Lab.git
-cd Project-SF-499p-Astryx-KG-Lab
+git clone https://github.com/ShounakShelke/Project-SF-499p-KI-Lab.git
+cd Project-SF-499p-KI-Lab
 python3 run.py
 ```
 - **Frontend UI:** `http://127.0.0.1:5173`
 - **Backend API Docs:** `http://127.0.0.1:8000/docs`
 
 ### GitHub Pages + Local Gemini & Antigravity (`agy`) Bridge
-- **Live Site:** `https://shounakshelke.github.io/Project-SF-499p-Astryx-KG-Lab/` (auto-deployed via `.github/workflows/deploy-pages.yml`).
+- **Live Site:** `https://shounakshelke.github.io/Project-SF-499p-KI-Lab/` (auto-deployed via `.github/workflows/deploy-pages.yml` using dynamic `${{ github.event.repository.name }}` base path).
 - Works **100% offline in browser RAM** immediately on load.
 - To connect the hosted GitHub Pages app to your **local Gemini account** or **local `agy` terminal**:
   1. Start the loopback bridge:
@@ -244,7 +244,7 @@ python3 run.py
 cd backend && .venv/bin/ruff check app tests && .venv/bin/pytest -v
 
 # Frontend typecheck + local & GitHub Pages builds
-cd frontend && npx tsc --noEmit && npm run build && VITE_BASE_PATH=/Project-SF-499p-Astryx-KG-Lab/ npm run build
+cd frontend && npx tsc --noEmit && npm run build && VITE_BASE_PATH=/Project-SF-499p-KI-Lab/ npm run build
 
 # End-to-end Playwright suite (Horizon Dark/Light, main-2.tex, Paper-2.docx, CRUD, bridge, mobile)
 backend/.venv/bin/python tests/e2e/verify_ki_studio.py
@@ -266,7 +266,7 @@ Project SF-499p/
 │   └── 0001_sf499p_ki_studio.sql           # Namespaced Project RedAnt93 Postgres schema + RLS
 ├── tests/e2e/
 │   └── verify_ki_studio.py                 # Playwright E2E suite (tex, docx, CRUD, bridge, themes)
-├── docs/screenshots/                       # v2 (Horizon + KI-Studio) & v1 (Astryx-KG Lab) screenshots
+├── docs/screenshots/                       # v2 (Horizon + KI-Studio + S23 FE) & v1 (KG Lab) screenshots
 ├── backend/
 │   ├── swift/apple_fm_bridge.swift         # Native macOS Apple FoundationModels CLI bridge
 │   ├── app/

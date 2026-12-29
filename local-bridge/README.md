@@ -1,6 +1,6 @@
 # KI-Studio Local Bridge (`127.0.0.1:8787`)
 
-Connects the live **GitHub Pages** deployment (`https://shounakshelke.github.io/Project-SF-499p-Astryx-KG-Lab/`) securely to your local **Gemini account** (via SF-499p FastAPI backend) and optional **Antigravity (`agy`)** terminal binary.
+Connects the live **GitHub Pages** deployment (`https://shounakshelke.github.io/Project-SF-499p-KI-Lab/`) securely to your local **Gemini account** (via the SF-499p FastAPI backend) and optional **Antigravity (`agy`)** terminal binary.
 
 ## 3-Step Quick Start
 

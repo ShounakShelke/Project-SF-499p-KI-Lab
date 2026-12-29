@@ -1,6 +1,6 @@
 {
-  "name": "Astryx-KG Lab & KI-Studio",
-  "short_name": "KI-Studio",
+  "name": "Project-SF-499p-KI-Lab",
+  "short_name": "KI-Lab",
   "description": "Atmospheric research knowledge graph studio and 15-stage offline-first document processor.",
   "start_url": "./#/",
   "scope": "./",

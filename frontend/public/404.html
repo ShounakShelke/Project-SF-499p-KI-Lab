@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Redirecting · Astryx-KG Lab &amp; KI-Studio</title>
+    <title>Redirecting · Project-SF-499p-KI-Lab</title>
     <script>
       (function () {
-        var repoBase = '/Project-SF-499p-Astryx-KG-Lab/';
-        var path = window.location.pathname;
-        var rest = path.indexOf(repoBase) === 0 ? path.slice(repoBase.length) : path.replace(/^\/+/, '');
-        var hashTarget = rest ? '#/' + rest.replace(/^\/+/, '') : '#/';
+        var segs = window.location.pathname.split('/').filter(Boolean);
+        var repoBase = segs.length > 0 ? '/' + segs[0] + '/' : '/';
+        var rest = segs.length > 1 ? segs.slice(1).join('/') : '';
+        var hashTarget = rest ? '#/' + rest : '#/';
         window.location.replace(repoBase + hashTarget + window.location.search);
       })();
     </script>

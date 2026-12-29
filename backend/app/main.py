@@ -42,7 +42,7 @@ from app.schemas import (
 )
 
 app = FastAPI(
-    title="Astryx KG Research & Multi-Agent Studio API",
+    title="Project-SF-499p-KI-Lab API",
     version="0.1.0",
 )
 
