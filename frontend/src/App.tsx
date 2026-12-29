@@ -19,6 +19,7 @@ import {
   uploadSeedSurvey,
 } from './api/client';
 import { AgentBentoGrid } from './components/AgentBentoGrid';
+import { BrandLogo } from './components/BrandLogo';
 import { ChatSidebar } from './components/ChatSidebar';
 import { CommandPalette } from './components/CommandPalette';
 import { DualKGViewer } from './components/DualKGViewer';
@@ -603,6 +604,7 @@ export default function App() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+            <BrandLogo size={32} />
             <span
               style={{
                 fontFamily: 'var(--ki-font-display)',

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { colors } from '../theme/tokens.stylex';
 import type { LLMStatusInfo, ModelChoice, ThinkingLevel } from '../types/research';
+import { BrandLogo } from './BrandLogo';
 
 const styles = stylex.create({
   bar: {
@@ -249,24 +250,13 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
     <header {...stylex.props(styles.bar)}>
       <div {...stylex.props(styles.group)}>
         <div {...stylex.props(styles.brand)} onClick={() => onSetPage('workspace')}>
-          {/* Research Papers + Knowledge Graph Logo */}
-          <svg width="32" height="26" viewBox="0 0 28 22" aria-hidden="true">
-            <rect x="2" y="2" width="13" height="17" rx="2.5" fill="#D3E1DC" stroke="currentColor" strokeWidth="1.4" />
-            <line x1="5" y1="6.5" x2="11" y2="6.5" stroke="currentColor" strokeWidth="1.2" />
-            <line x1="5" y1="9.5" x2="10" y2="9.5" stroke="currentColor" strokeWidth="1.2" />
-            <line x1="14" y1="11" x2="21" y2="6" stroke="currentColor" strokeWidth="1.3" />
-            <line x1="14" y1="11" x2="22" y2="15" stroke="currentColor" strokeWidth="1.3" />
-            <line x1="21" y1="6" x2="22" y2="15" stroke="currentColor" strokeWidth="1.2" />
-            <circle cx="14" cy="11" r="2.6" fill="#E5CE9A" stroke="currentColor" strokeWidth="1.2" />
-            <circle cx="21" cy="6" r="2.6" fill="#1E463A" stroke="currentColor" strokeWidth="1.2" />
-            <circle cx="22" cy="15" r="2.6" fill="#E5CE9A" stroke="currentColor" strokeWidth="1.2" />
-          </svg>
+          <BrandLogo size={34} />
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
             <span style={{ fontSize: '14.5px', fontWeight: 700, letterSpacing: '-0.02em', fontFamily: 'var(--ki-font-display)' }}>
-              KI-Lab
+              SF 499p
             </span>
-            <span style={{ fontSize: '9.5px', fontFamily: 'var(--ki-font-mono)', opacity: 0.72, letterSpacing: '0.06em' }}>
-              SF-499P · KG
+            <span style={{ fontSize: '9.5px', fontFamily: 'var(--ki-font-mono)', opacity: 0.78, letterSpacing: '0.06em' }}>
+              KI-Studio · KG
             </span>
           </div>
         </div>

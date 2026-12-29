@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { RoutePage } from '../ki-studio/types';
+import { BrandLogo } from './BrandLogo';
 
 interface HorizonIconRailProps {
   page: RoutePage;
@@ -118,33 +119,24 @@ export const HorizonIconRail: React.FC<HorizonIconRailProps> = ({ page, onNaviga
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-          {/* Brand Monogram */}
+          {/* Brand Logo */}
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            title="Project SF-499p · KI-Lab & Studio"
+            title="Project SF 499p · KI-Studio"
             className="toggle-squash"
             style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '14px',
-              border: isDark ? '1px solid rgba(244, 206, 159, 0.4)' : '1px solid rgba(29, 76, 114, 0.24)',
-              background: isDark
-                ? 'linear-gradient(145deg, rgba(111,162,200,0.28), rgba(244,206,159,0.24))'
-                : 'linear-gradient(145deg, rgba(46,110,158,0.16), rgba(244,206,159,0.38))',
-              color: 'var(--ki-text)',
+              padding: 0,
+              border: 'none',
+              background: 'transparent',
               cursor: 'pointer',
+              borderRadius: '12px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontFamily: 'var(--ki-font-display)',
-              fontWeight: 800,
-              fontSize: '14px',
-              letterSpacing: '-0.03em',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.28)',
             }}
           >
-            KI
+            <BrandLogo size={46} />
           </button>
 
           <div
