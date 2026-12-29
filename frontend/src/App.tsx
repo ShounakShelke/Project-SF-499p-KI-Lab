@@ -19,7 +19,6 @@ import {
   uploadSeedSurvey,
 } from './api/client';
 import { AgentBentoGrid } from './components/AgentBentoGrid';
-import { BrandLogo } from './components/BrandLogo';
 import { ChatSidebar } from './components/ChatSidebar';
 import { CommandPalette } from './components/CommandPalette';
 import { DualKGViewer } from './components/DualKGViewer';
@@ -604,7 +603,6 @@ export default function App() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-            <BrandLogo size={32} />
             <span
               style={{
                 fontFamily: 'var(--ki-font-display)',
@@ -616,25 +614,12 @@ export default function App() {
               }}
             >
               {page === 'home'
-                ? 'KI-Lab Workspace'
+                ? 'KI-Labs'
                 : page === 'citations'
                   ? 'Citation Studio'
                   : page === 'code'
                     ? 'Code Studio'
                     : 'KI-Studio'}
-            </span>
-            <span style={{ opacity: 0.3, fontSize: '13px' }}>/</span>
-            <span
-              style={{
-                fontFamily: 'var(--ki-font-mono)',
-                fontSize: '11px',
-                color: 'var(--ki-muted)',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {modelLabel}
             </span>
           </div>
 
@@ -741,7 +726,7 @@ export default function App() {
           paddingLeft: zenMode ? '0px' : '100px',
           paddingRight: zenMode ? '0px' : '16px',
           paddingTop: zenMode ? '0px' : '84px',
-          paddingBottom: '36px',
+          paddingBottom: page === 'home' ? '14px' : '36px',
           minHeight: '100vh',
         }}
       >

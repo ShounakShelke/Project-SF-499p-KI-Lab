@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { colors } from '../theme/tokens.stylex';
 import type { LLMStatusInfo, ModelChoice, ThinkingLevel } from '../types/research';
-import { BrandLogo } from './BrandLogo';
 
 const styles = stylex.create({
   bar: {
@@ -250,13 +249,12 @@ export const FloatingTopBar: React.FC<FloatingTopBarProps> = ({
     <header {...stylex.props(styles.bar)}>
       <div {...stylex.props(styles.group)}>
         <div {...stylex.props(styles.brand)} onClick={() => onSetPage('workspace')}>
-          <BrandLogo size={34} />
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
             <span style={{ fontSize: '14.5px', fontWeight: 700, letterSpacing: '-0.02em', fontFamily: 'var(--ki-font-display)' }}>
               SF 499p
             </span>
             <span style={{ fontSize: '9.5px', fontFamily: 'var(--ki-font-mono)', opacity: 0.78, letterSpacing: '0.06em' }}>
-              KI-Studio · KG
+              KI-Labs
             </span>
           </div>
         </div>

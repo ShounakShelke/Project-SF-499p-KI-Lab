@@ -254,6 +254,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     left: 12px !important;
     right: 12px !important;
   }
+  .ki-home-single-screen {
+    height: auto !important;
+    min-height: calc(100vh - 170px) !important;
+  }
   .ki-hide-mobile {
     display: none !important;
   }

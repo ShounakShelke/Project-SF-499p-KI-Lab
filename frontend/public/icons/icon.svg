@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Project SF 499p KI-Labs">
+  <defs>
+    <!-- Homepage Horizon Palette -->
+    <linearGradient id="horizonBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#05080D" />
+      <stop offset="48%" stop-color="#0E2336" />
+      <stop offset="82%" stop-color="#2E5B80" />
+      <stop offset="100%" stop-color="#B89B7A" />
+    </linearGradient>
+
+    <radialGradient id="warmCorner" cx="88%" cy="92%" r="60%">
+      <stop offset="0%" stop-color="#F2D3AA" stop-opacity="0.55" />
+      <stop offset="45%" stop-color="#6FA2C8" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#05080D" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#F4CE9F" stop-opacity="0.22" />
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="512" height="512" rx="108" fill="url(#horizonBg)" />
+  <rect x="0" y="0" width="512" height="512" rx="108" fill="url(#warmCorner)" />
+  <rect x="12" y="12" width="488" height="488" rx="98" fill="none" stroke="url(#rim)" stroke-width="1.5" />
+
+  <text
+    x="256"
+    y="196"
+    text-anchor="middle"
+    font-family="'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif"
+    font-size="38"
+    font-weight="500"
+    letter-spacing="1.5"
+    fill="#B6CEE0"
+  >Project</text>
+
+  <text
+    x="256"
+    y="282"
+    text-anchor="middle"
+    font-family="'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif"
+    font-size="88"
+    font-weight="800"
+    letter-spacing="-2"
+    fill="#F6F1EA"
+  >SF 499p</text>
+
+  <text
+    x="256"
+    y="340"
+    text-anchor="middle"
+    font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+    font-size="32"
+    font-weight="600"
+    letter-spacing="2"
+    fill="#F4CE9F"
+  >KI-Labs</text>
+</svg>

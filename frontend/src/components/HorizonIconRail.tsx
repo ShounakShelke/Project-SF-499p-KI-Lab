@@ -9,7 +9,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { RoutePage } from '../ki-studio/types';
-import { BrandLogo } from './BrandLogo';
 
 interface HorizonIconRailProps {
   page: RoutePage;
@@ -118,35 +117,7 @@ export const HorizonIconRail: React.FC<HorizonIconRailProps> = ({ page, onNaviga
           padding: '14px 6px',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-          {/* Brand Logo */}
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
-            title="Project SF 499p · KI-Studio"
-            className="toggle-squash"
-            style={{
-              padding: 0,
-              border: 'none',
-              background: 'transparent',
-              cursor: 'pointer',
-              borderRadius: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <BrandLogo size={46} />
-          </button>
-
-          <div
-            style={{
-              width: '28px',
-              height: '1px',
-              background: 'var(--ki-glass-border)',
-            }}
-          />
-
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {PRIMARY_ITEMS.map(renderDesktopItem)}
           </div>

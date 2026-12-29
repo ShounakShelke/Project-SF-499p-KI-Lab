@@ -55,7 +55,7 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
   lastIntegrityPct: _lastIntegrityPct,
   lastHumanScore,
   lastWatermarksPurged: _lastWatermarksPurged,
-  activeModelLabel,
+  activeModelLabel: _activeModelLabel,
   onNavigate,
   onQuickResearch,
   onQuickRefineText,
@@ -122,16 +122,17 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
 
   return (
     <div
+      className="ki-home-single-screen"
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
       style={{
-        minHeight: 'calc(100vh - 28px)',
+        height: 'calc(100vh - 100px)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        gap: '24px',
-        paddingTop: '14px',
-        paddingBottom: '18px',
+        gap: '16px',
+        paddingTop: '4px',
+        paddingBottom: '4px',
         position: 'relative',
       }}
     >
@@ -148,8 +149,8 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
         }}
       />
 
-      {/* Top Hero Area — Open Atmospheric Breathing Space */}
-      <div style={{ paddingTop: 'clamp(36px, 9vh, 92px)', paddingInline: 'clamp(4px, 2vw, 22px)' }}>
+      {/* Top Hero Area — Compact Balanced Breathing Space (fits single laptop screen) */}
+      <div style={{ paddingTop: 'clamp(16px, 4.5vh, 52px)', paddingInline: 'clamp(4px, 2vw, 22px)' }}>
         <div
           style={{
             display: 'flex',
@@ -194,20 +195,18 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
                   }}
                 />
                 {bridgeHealth?.ok
-                  ? `Bridge :${bridgeHealth.port || 8787} · ${bridgeHealth.agyAvailable ? 'agy Ready' : 'Gemini Ready'}`
+                  ? `Bridge :${bridgeHealth.port || 8787} · ${bridgeHealth.agyAvailable ? 'agy Ready' : 'Ready'}`
                   : 'Google OAuth Active'}
               </button>
             </>
           )}
-          <span style={{ opacity: 0.45 }}>·</span>
-          <span>{activeModelLabel}</span>
         </div>
 
         <h1
           style={{
-            margin: '0 0 22px 0',
+            margin: '0 0 18px 0',
             fontFamily: 'var(--ki-font-display)',
-            fontSize: 'clamp(36px, 5.2vw, 62px)',
+            fontSize: 'clamp(34px, 4.6vw, 56px)',
             fontWeight: 700,
             letterSpacing: '-0.035em',
             lineHeight: 1.05,
@@ -366,7 +365,7 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              minHeight: '190px',
+              minHeight: '164px',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
@@ -432,7 +431,7 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
               alignItems: 'flex-end',
               justifyContent: 'space-between',
               gap: '10px',
-              minHeight: '190px',
+              minHeight: '164px',
               overflow: 'visible',
             }}
           >
@@ -508,7 +507,7 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              minHeight: '190px',
+              minHeight: '164px',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
@@ -569,7 +568,7 @@ export const HomeCommandView: React.FC<HomeCommandViewProps> = ({
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'space-between',
-              minHeight: '190px',
+              minHeight: '164px',
             }}
           >
             <button
