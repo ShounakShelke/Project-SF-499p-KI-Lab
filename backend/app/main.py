@@ -50,7 +50,7 @@ cors_origins = [
     origin.strip()
     for origin in os.environ.get(
         "ASTRYX_CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173,https://shounakshelke.github.io",
     ).split(",")
     if origin.strip()
 ]
@@ -62,6 +62,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def private_network_cors_middleware(request, call_next):
+    response = await call_next(request)
+    if request.headers.get("access-control-request-private-network") == "true":
+        response.headers["Access-Control-Allow-Private-Network"] = "true"
+    return response
 
 KG_REGISTRY: Dict[str, ResearchKnowledgeGraph] = {}
 RUN_STORE: Dict[str, Dict[str, Any]] = {}
@@ -442,6 +450,134 @@ async def delete_history_session(session_id: str) -> Dict[str, Any]:
 async def clear_history_sessions() -> Dict[str, Any]:
     count = history_store.clear_all()
     return {"cleared": count}
+
+
+# ---------- KI-Studio Hybrid Refinement & Full CRUD Endpoints ----------
+@app.post("/api/ki/refine")
+async def ki_studio_refine(
+    payload: Dict[str, Any],
+    authorization: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
+    text = str(payload.get("text") or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Text is required for refinement.")
+    register = str(payload.get("register") or "academic")
+    persona = str(payload.get("persona") or "")
+    model_choice = str(payload.get("model_choice") or "hydrogen")
+    thinking_level = str(payload.get("thinking_level") or "medium")
+    force_local = bool(payload.get("force_local", False))
+    token = _extract_bearer(authorization)
+
+    persona_note = f" Developer comment persona: {persona}." if persona else ""
+    system_prompt = (
+        "You are KI-Studio, an expert academic and technical prose editor. "
+        "Refine sentence rhythm, burstiness, and natural clarity while preserving 100% of facts, "
+        "numbers, dates, citations, and every placeholder token matching ⟦KI_LOCK_...⟧ EXACTLY verbatim in place. "
+        f"Target register: {register}.{persona_note} "
+        "Return ONLY the refined text with zero preamble, markdown fences, or commentary."
+    )
+    res = await generate_with_cascade(
+        system_prompt=system_prompt,
+        user_prompt=text,
+        model_choice=model_choice,
+        thinking_level=thinking_level,
+        oauth_token=token,
+        force_local=force_local,
+        offline_fallback_fn=lambda: text,
+    )
+    return {
+        "refined_text": res.text,
+        "llm_status": res.status.model_dump(),
+    }
+
+
+@app.get("/api/ki/documents")
+async def list_ki_documents(search: str = "", status: str = "") -> Dict[str, Any]:
+    return {"documents": history_store.list_ki_documents(search=search, status=status)}
+
+
+@app.get("/api/ki/documents/{doc_id}")
+async def get_ki_document(doc_id: str) -> Dict[str, Any]:
+    doc = history_store.get_ki_document(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail="KI-Studio document not found.")
+    return doc
+
+
+@app.post("/api/ki/documents")
+async def create_ki_document(payload: Dict[str, Any]) -> Dict[str, Any]:
+    return history_store.upsert_ki_document(payload)
+
+
+@app.patch("/api/ki/documents/{doc_id}")
+async def update_ki_document(doc_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    updated = history_store.update_ki_document(doc_id, payload)
+    if not updated:
+        raise HTTPException(status_code=404, detail="KI-Studio document not found.")
+    return updated
+
+
+@app.delete("/api/ki/documents/{doc_id}")
+async def delete_ki_document(doc_id: str) -> Dict[str, Any]:
+    if not history_store.delete_ki_document(doc_id):
+        raise HTTPException(status_code=404, detail="KI-Studio document not found.")
+    return {"deleted": True, "id": doc_id}
+
+
+@app.delete("/api/ki/documents")
+async def clear_ki_documents() -> Dict[str, Any]:
+    return {"cleared": history_store.clear_ki_documents()}
+
+
+@app.get("/api/ki/documents/{doc_id}/revisions")
+async def list_ki_revisions(doc_id: str) -> Dict[str, Any]:
+    return {"revisions": history_store.list_ki_revisions(doc_id)}
+
+
+@app.post("/api/ki/documents/{doc_id}/revisions")
+async def create_ki_revision(doc_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    return history_store.add_ki_revision({**payload, "document_id": doc_id})
+
+
+@app.delete("/api/ki/revisions/{rev_id}")
+async def delete_ki_revision(rev_id: str) -> Dict[str, Any]:
+    if not history_store.delete_ki_revision(rev_id):
+        raise HTTPException(status_code=404, detail="Revision not found.")
+    return {"deleted": True, "id": rev_id}
+
+
+@app.get("/api/ki/citations")
+async def list_ki_citations(search: str = "") -> Dict[str, Any]:
+    return {"citations": history_store.list_ki_citations(search=search)}
+
+
+@app.post("/api/ki/citations")
+async def upsert_ki_citation(payload: Dict[str, Any]) -> Dict[str, Any]:
+    return history_store.upsert_ki_citation(payload)
+
+
+@app.delete("/api/ki/citations/{cit_id}")
+async def delete_ki_citation(cit_id: str) -> Dict[str, Any]:
+    if not history_store.delete_ki_citation(cit_id):
+        raise HTTPException(status_code=404, detail="Citation not found.")
+    return {"deleted": True, "id": cit_id}
+
+
+@app.get("/api/ki/presets")
+async def list_ki_presets() -> Dict[str, Any]:
+    return {"presets": history_store.list_ki_presets()}
+
+
+@app.post("/api/ki/presets")
+async def upsert_ki_preset(payload: Dict[str, Any]) -> Dict[str, Any]:
+    return history_store.upsert_ki_preset(payload)
+
+
+@app.delete("/api/ki/presets/{preset_id}")
+async def delete_ki_preset(preset_id: str) -> Dict[str, Any]:
+    if not history_store.delete_ki_preset(preset_id):
+        raise HTTPException(status_code=404, detail="Preset not found.")
+    return {"deleted": True, "id": preset_id}
 
 
 @app.post("/api/chat", response_model=ChatResponse)

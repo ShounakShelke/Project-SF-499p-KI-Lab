@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting · Astryx-KG Lab &amp; KI-Studio</title>
+    <script>
+      (function () {
+        var repoBase = '/Project-SF-499p-Astryx-KG-Lab/';
+        var path = window.location.pathname;
+        var rest = path.indexOf(repoBase) === 0 ? path.slice(repoBase.length) : path.replace(/^\/+/, '');
+        var hashTarget = rest ? '#/' + rest.replace(/^\/+/, '') : '#/';
+        window.location.replace(repoBase + hashTarget + window.location.search);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

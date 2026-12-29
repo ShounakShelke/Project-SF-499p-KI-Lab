@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
+import { Command, Moon, PlugZap, Sun } from 'lucide-react';
 import {
   clearAllHistory,
   deleteHistorySession,
@@ -19,13 +20,26 @@ import {
 } from './api/client';
 import { AgentBentoGrid } from './components/AgentBentoGrid';
 import { ChatSidebar } from './components/ChatSidebar';
+import { CommandPalette } from './components/CommandPalette';
 import { DualKGViewer } from './components/DualKGViewer';
 import { FloatingTopBar } from './components/FloatingTopBar';
 import { HeroCommandCard } from './components/HeroCommandCard';
 import { HistoryPage } from './components/HistoryPage';
+import { HomeCommandView } from './components/HomeCommandView';
+import { HorizonIconRail } from './components/HorizonIconRail';
+import { MobileAppWrapper } from './components/MobileAppWrapper';
 import { PipelineBlueprint } from './components/PipelineBlueprint';
 import { SettingsPage } from './components/SettingsPage';
 import { TraceDrawer } from './components/TraceDrawer';
+import { BridgeConnectDrawer } from './ki-studio/components/BridgeConnectDrawer';
+import { KIStudioWorkspace } from './ki-studio/components/KIStudioWorkspace';
+import { consumeBridgeRedirectHandshake, pingBridgeHealth } from './ki-studio/services/bridgeClient';
+import {
+  listKIDocuments,
+  listRedAnt93Sessions,
+  syncSessionToRedAnt93,
+} from './ki-studio/services/storageAdapter';
+import type { BridgeHealth, EngineMode, KIDocumentRecord, RoutePage, StudioTab } from './ki-studio/types';
 import { colors, darkTheme } from './theme/tokens.stylex';
 import type {
   ChatTurn,
@@ -51,20 +65,30 @@ const INITIAL_STEPS: PipelineStepState[] = [
   { id: '05_verification', num: '05', space: 'VERIFICATION', title: 'Audit & Pytest', subtitle: 'Checklist + .py / .ipynb suite', status: 'idle' },
 ];
 
+function parseRouteFromHash(): RoutePage {
+  if (typeof window === 'undefined') return 'home';
+  const clean = window.location.hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
+  if (clean === 'kg-lab' || clean === 'workspace') return 'kg-lab';
+  if (clean === 'ki-studio' || clean === 'studio') return 'ki-studio';
+  if (clean === 'code') return 'code';
+  if (clean === 'citations') return 'citations';
+  if (clean === 'history') return 'history';
+  if (clean === 'settings') return 'settings';
+  return 'home';
+}
+
 const styles = stylex.create({
   shell: {
     minHeight: '100vh',
-    backgroundColor: colors.bgCanvas,
     color: colors.textPrimary,
     fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
-    paddingTop: '88px',
-    paddingBottom: '48px',
+    position: 'relative',
     boxSizing: 'border-box',
   },
   workspaceGrid: {
     maxWidth: '1440px',
     marginInline: 'auto',
-    paddingInline: '20px',
+    paddingInline: '16px',
     display: 'grid',
     gap: '20px',
     alignItems: 'start',
@@ -77,8 +101,8 @@ const styles = stylex.create({
   },
   banner: {
     padding: '10px 16px',
-    borderRadius: '12px',
-    borderWidth: '1.5px',
+    borderRadius: '14px',
+    borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: colors.borderCrisp,
     backgroundColor: colors.bgCardOchre,
@@ -88,12 +112,14 @@ const styles = stylex.create({
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
+    backdropFilter: 'blur(12px)',
   },
 });
 
 export default function App() {
-  const [isDark, setIsDark] = useState(false);
-  const [page, setPage] = useState<'workspace' | 'history' | 'settings'>('workspace');
+  // NEW DEFAULT: Horizon Dark Mode (isDark = true)
+  const [isDark, setIsDark] = useState(true);
+  const [page, setPage] = useState<RoutePage>(() => parseRouteFromHash());
   const [model, setModel] = useState<ModelChoice>('hydrogen');
   const [thinking, setThinking] = useState<ThinkingLevel>('high');
   const [chatOpen, setChatOpen] = useState(true);
@@ -122,13 +148,83 @@ export default function App() {
   const [chatThinkingSteps, setChatThinkingSteps] = useState<string[]>([]);
   const [isChatSending, setIsChatSending] = useState(false);
   const [historySessions, setHistorySessions] = useState<HistorySessionSummary[]>([]);
+  const [recentDocs, setRecentDocs] = useState<KIDocumentRecord[]>([]);
 
   const [settings, setSettings] = useState<SettingsPayload | null>(null);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [oauthToken, setOAuthToken] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  // KI-Studio + Bridge + Command Palette State
+  const [bridgeHealth, setBridgeHealth] = useState<BridgeHealth | null>(null);
+  const [bridgeDrawerOpen, setBridgeDrawerOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [engineMode, setEngineMode] = useState<EngineMode>('deterministic');
+  const [zenMode, setZenMode] = useState(false);
+  const [kiInitialText, setKiInitialText] = useState('');
+  const [kiInitialFile, setKiInitialFile] = useState<File | null>(null);
+  const [kiStats, setKiStats] = useState({ integrityPct: 98, humanScore: 0, watermarksPurged: 0 });
+  const [forceDesktop, setForceDesktop] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 600px)').matches : false,
+  );
+  const [hashMobile, setHashMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.location.hash.startsWith('#/mobile') : false,
+  );
+
   useEffect(() => {
+    const mq = window.matchMedia('(max-width: 600px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobileViewport(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Sync theme attribute to <html> for CSS horizon backdrop & variables
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  }, [isDark]);
+
+  // Hash navigation helper
+  const navigate = useCallback((target: RoutePage) => {
+    setPage(target);
+    setZenMode(false);
+    const hash = target === 'home' ? '#/' : `#/${target}`;
+    if (window.location.hash !== hash) {
+      window.location.hash = hash;
+    }
+  }, []);
+
+  useEffect(() => {
+    const onHash = () => {
+      setPage(parseRouteFromHash());
+      setHashMobile(window.location.hash.startsWith('#/mobile'));
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Global keyboard shortcuts: Cmd/Ctrl+K palette & Esc exits Zen
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      } else if (e.key === 'Escape' && zenMode) {
+        setZenMode(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zenMode]);
+
+  // Startup health + bridge redirect handshake + RedAnt93 recent activity
+  useEffect(() => {
+    const paired = consumeBridgeRedirectHandshake();
+    if (paired) {
+      setNotice('Connected to Local Gemini / agy Bridge via loopback handshake.');
+      setEngineMode('gemini_bridge');
+    }
+    void pingBridgeHealth().then(setBridgeHealth);
     fetchHealth().then(setHealth).catch(() => {});
     fetchSettings()
       .then((s) => {
@@ -137,6 +233,10 @@ export default function App() {
         setThinking(s.default_thinking_level);
       })
       .catch(() => {});
+    void listKIDocuments().then((res) => setRecentDocs(res.items.slice(0, 6)));
+    void listRedAnt93Sessions().then((cloud) => {
+      if (cloud.length > 0) setHistorySessions(cloud);
+    });
   }, []);
 
   const elements = runData?.kg_cytoscape.elements || liveElements;
@@ -155,18 +255,20 @@ export default function App() {
     return { nodeCount: nMap.size, edgeCount: eList.length, edgesList: eList, nodesMap: nMap };
   }, [elements]);
 
-  const handleRunPipeline = async () => {
-    if (!query.trim() || isRunning) return;
+  const handleRunPipeline = async (overrideQuery?: string) => {
+    const targetQuery = (overrideQuery ?? query).trim();
+    if (!targetQuery || isRunning) return;
+    if (overrideQuery) setQuery(targetQuery);
     setIsRunning(true);
     setNotice(null);
-    setLiveLogs([`Starting 5-agent LangGraph pipeline for "${query}"...`]);
+    setLiveLogs([`Starting 5-agent LangGraph pipeline for "${targetQuery}"...`]);
     setSteps(INITIAL_STEPS.map((s) => ({ ...s, status: 'idle' })));
     setLiveElements([]);
 
     try {
       await streamResearchPipeline(
         {
-          query,
+          query: targetQuery,
           seed_survey_id: seedId,
           seed_survey_title: seedTitle,
           seed_references: seedRefs,
@@ -180,15 +282,11 @@ export default function App() {
           onEvent: (eventName, payload) => {
             if (eventName === 'agent_start') {
               const agentId = String(payload.agent || '');
-              setSteps((prev) =>
-                prev.map((s) => (s.id === agentId ? { ...s, status: 'running' } : s)),
-              );
+              setSteps((prev) => prev.map((s) => (s.id === agentId ? { ...s, status: 'running' } : s)));
               setLiveLogs((prev) => [...prev, `Started ${payload.label || agentId}`]);
             } else if (eventName === 'agent_complete') {
               const agentId = String(payload.agent || '');
-              setSteps((prev) =>
-                prev.map((s) => (s.id === agentId ? { ...s, status: 'done' } : s)),
-              );
+              setSteps((prev) => prev.map((s) => (s.id === agentId ? { ...s, status: 'done' } : s)));
               setLiveLogs((prev) => [...prev, `Completed ${agentId}`]);
             } else if (eventName === 'kg_partial') {
               const cy = payload.kg_cytoscape as { elements?: CytoscapeElement[] } | undefined;
@@ -203,13 +301,8 @@ export default function App() {
             setRunData(result);
             setSteps((prev) => prev.map((s) => ({ ...s, status: 'done' })));
             setLiveLogs((prev) => [...prev, `Pipeline complete (${result.papers.length} papers).`]);
-            if (result.llm_status.fallback_triggered) {
-              setNotice(`Inference via ${result.llm_status.model} (${result.llm_status.reason || 'local fallback'})`);
-            }
           },
-          onError: (msg) => {
-            setNotice(`Pipeline error: ${msg}`);
-          },
+          onError: (msg) => setNotice(`Pipeline error: ${msg}`),
         },
       );
     } catch (err) {
@@ -240,7 +333,7 @@ export default function App() {
       setSeedId(parsed.seed_id);
       setSeedTitle(parsed.title);
       setSeedRefs(parsed.extracted_references);
-      setNotice(`Loaded seed survey PDF "${parsed.title}" with ${parsed.extracted_references.length} extracted references.`);
+      setNotice(`Loaded seed survey PDF "${parsed.title}" (${parsed.extracted_references.length} refs).`);
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'PDF upload failed');
     }
@@ -265,9 +358,7 @@ export default function App() {
   const handleClickCitation = useCallback(
     (paperId: string) => {
       const node = nodesMap.get(paperId);
-      if (node) {
-        setSelectedElement({ kind: 'node', data: node });
-      }
+      if (node) setSelectedElement({ kind: 'node', data: node });
     },
     [nodesMap],
   );
@@ -314,20 +405,14 @@ export default function App() {
             ]);
           },
           onError: (msg) => {
-            setChatMessages([
-              ...nextHistory,
-              { role: 'assistant', content: `Error: ${msg}` },
-            ]);
+            setChatMessages([...nextHistory, { role: 'assistant', content: `Error: ${msg}` }]);
           },
         },
       );
     } catch (err) {
       setChatMessages([
         ...nextHistory,
-        {
-          role: 'assistant',
-          content: `Error: ${err instanceof Error ? err.message : 'Failed to reach chat endpoint.'}`,
-        },
+        { role: 'assistant', content: `Error: ${err instanceof Error ? err.message : 'Chat endpoint unreachable.'}` },
       ]);
     } finally {
       setIsChatSending(false);
@@ -336,7 +421,11 @@ export default function App() {
   };
 
   const refreshHistory = useCallback(() => {
-    fetchHistory().then(setHistorySessions).catch(() => {});
+    fetchHistory()
+      .then(setHistorySessions)
+      .catch(() => {
+        void listRedAnt93Sessions().then(setHistorySessions);
+      });
   }, []);
 
   useEffect(() => {
@@ -345,16 +434,10 @@ export default function App() {
 
   const handleSaveSession = async () => {
     if (!runData) return;
-    const stamp = new Date().toLocaleString([], {
-      month: 'short',
-      day: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const stamp = new Date().toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
     const heading = `${query.trim().slice(0, 56)} · ${stamp}`;
     try {
-      await saveSessionToHistory({
+      const saved = await saveSessionToHistory({
         session_id: runData.run_id,
         title: heading,
         query,
@@ -363,7 +446,8 @@ export default function App() {
         chat_history: chatMessages,
         run_data: runData,
       });
-      setNotice(`Saved session "${heading}" to SQLite History.`);
+      void syncSessionToRedAnt93(saved);
+      setNotice(`Saved session "${heading}" (SQLite + RedAnt93 sync).`);
       refreshHistory();
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Failed to save session');
@@ -379,15 +463,15 @@ export default function App() {
       setThinking(detail.thinking_level);
       setChatMessages(detail.chat_history || []);
       setSteps(INITIAL_STEPS.map((s) => ({ ...s, status: 'done' })));
-      setPage('workspace');
-      setNotice(`Resumed session "${detail.title}" from SQLite.`);
+      navigate('kg-lab');
+      setNotice(`Resumed session "${detail.title}".`);
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Failed to resume session');
     }
   };
 
   const handleNewSurvey = () => {
-    setPage('workspace');
+    navigate('kg-lab');
     setRunData(null);
     setLiveElements([]);
     setSteps(INITIAL_STEPS);
@@ -409,39 +493,209 @@ export default function App() {
     setThinking(saved.default_thinking_level);
   };
 
+  const studioInitialTab: StudioTab =
+    page === 'code' ? 'code' : page === 'citations' ? 'citations' : 'document';
+  const showKIStudio = page === 'ki-studio' || page === 'code' || page === 'citations';
+  const topBarPage: 'workspace' | 'history' | 'settings' =
+    page === 'history' ? 'history' : page === 'settings' ? 'settings' : 'workspace';
+
+  const modelLabel = `Gemini 4 ${model.charAt(0).toUpperCase() + model.slice(1)}`;
+
+  const useMobileWrapper =
+    (hashMobile || (isMobileViewport && !forceDesktop)) &&
+    page !== 'history' &&
+    page !== 'settings';
+
+  if (useMobileWrapper) {
+    return (
+      <div
+        {...stylex.props(isDark && darkTheme, styles.shell)}
+        style={{ colorScheme: isDark ? 'dark' : 'light' }}
+      >
+        <div className="horizon-backdrop" aria-hidden="true">
+          <div className="horizon-stars" />
+          <div className="horizon-orb" />
+        </div>
+        <MobileAppWrapper
+          isDark={isDark}
+          onToggleTheme={() => setIsDark((d) => !d)}
+          steps={steps}
+          runData={runData}
+          nodeCount={nodeCount}
+          edgeCount={edgeCount}
+          paperCount={runData?.papers.length || 0}
+          isRunning={isRunning}
+          query={query}
+          onChangeQuery={setQuery}
+          onRunPipeline={(override) => void handleRunPipeline(override)}
+          recentSessions={historySessions}
+          recentDocs={recentDocs}
+          bridgeHealth={bridgeHealth}
+          engineMode={engineMode}
+          oauthToken={oauthToken}
+          onOpenBridgeDrawer={() => setBridgeDrawerOpen(true)}
+          onOpenSession={handleContinueSession}
+          onExitToDesktop={
+            hashMobile || isMobileViewport
+              ? () => {
+                  setForceDesktop(true);
+                  setHashMobile(false);
+                  navigate('home');
+                }
+              : undefined
+          }
+          activePapers={runData?.papers || []}
+          activeRunId={runData?.run_id || null}
+          stats={kiStats}
+          onMetricsUpdate={setKiStats}
+          onNavigateDesktopPage={(target) => {
+            setForceDesktop(true);
+            setHashMobile(false);
+            navigate(target);
+          }}
+        />
+        <BridgeConnectDrawer
+          open={bridgeDrawerOpen}
+          onClose={() => setBridgeDrawerOpen(false)}
+          health={bridgeHealth}
+          onHealthUpdate={setBridgeHealth}
+          engineMode={engineMode}
+          onSelectEngineMode={setEngineMode}
+          oauthActive={Boolean(oauthToken)}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       {...stylex.props(isDark && darkTheme, styles.shell)}
       style={{ colorScheme: isDark ? 'dark' : 'light' }}
     >
-      <FloatingTopBar
-        isDark={isDark}
-        onToggleDark={() => setIsDark((d) => !d)}
-        page={page}
-        onSetPage={setPage}
-        model={model}
-        onChangeModel={setModel}
-        thinking={thinking}
-        onChangeThinking={setThinking}
-        chatOpen={chatOpen}
-        onToggleChat={() => setChatOpen((c) => !c)}
-        onNewSurvey={handleNewSurvey}
-        runId={runData?.run_id || null}
-        oauthToken={oauthToken}
-        llmStatus={runData?.llm_status || null}
-        onDownloadFormat={handleDownloadFormat}
-        onExportWorkspace={handleExportWorkspace}
-        onSaveSession={handleSaveSession}
-      />
+      {/* Full-bleed Atmospheric Horizon Gradient Backdrop */}
+      <div className="horizon-backdrop" aria-hidden="true">
+        <div className="horizon-stars" />
+        <div className="horizon-orb" />
+      </div>
 
+      {/* Slim Frosted Left Vertical Icon Rail (Desktop) + Bottom Dock (Mobile) */}
+      {!zenMode && <HorizonIconRail page={page} onNavigate={navigate} isDark={isDark} />}
+
+      {/* Minimal Floating Utility Cluster on Home & KI-Studio (keeps horizon sky open!) */}
+      {(page === 'home' || showKIStudio) && !zenMode && (
+        <div
+          style={{
+            position: 'fixed',
+            top: '16px',
+            right: '18px',
+            zIndex: 62,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <button
+            type="button"
+            className="liquid-glass toggle-squash"
+            onClick={() => setBridgeDrawerOpen(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 12px',
+              borderRadius: '999px',
+              color: 'var(--ki-text)',
+              fontSize: '11.5px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              fontFamily: 'var(--ki-font-mono)',
+            }}
+          >
+            <PlugZap size={13} style={{ color: bridgeHealth?.ok ? 'var(--ki-ok)' : 'var(--ki-warm)' }} />
+            {bridgeHealth?.ok ? 'Bridge ON' : 'Bridge'}
+          </button>
+          <button
+            type="button"
+            className="liquid-glass toggle-squash"
+            onClick={() => setPaletteOpen(true)}
+            aria-label="Open Command Palette"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '7px 10px',
+              borderRadius: '999px',
+              color: 'var(--ki-text)',
+              fontSize: '11.5px',
+              cursor: 'pointer',
+              fontFamily: 'var(--ki-font-mono)',
+            }}
+          >
+            <Command size={13} />K
+          </button>
+          <button
+            type="button"
+            className="liquid-glass toggle-squash"
+            onClick={() => setIsDark((d) => !d)}
+            aria-label="Toggle Horizon Theme"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '7px 12px',
+              borderRadius: '999px',
+              color: 'var(--ki-text)',
+              fontSize: '12px',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {isDark ? <Sun size={14} /> : <Moon size={14} />}
+            {isDark ? 'Light' : 'Dark'}
+          </button>
+        </div>
+      )}
+
+      {/* Existing SF-499p FloatingTopBar preserved verbatim inside KG Lab / History / Settings */}
+      {(page === 'kg-lab' || page === 'history' || page === 'settings') && !zenMode && (
+        <div style={{ paddingLeft: '74px' }}>
+          <FloatingTopBar
+            isDark={isDark}
+            onToggleDark={() => setIsDark((d) => !d)}
+            page={topBarPage}
+            onSetPage={(p) => navigate(p === 'workspace' ? 'kg-lab' : p)}
+            model={model}
+            onChangeModel={setModel}
+            thinking={thinking}
+            onChangeThinking={setThinking}
+            chatOpen={chatOpen}
+            onToggleChat={() => setChatOpen((c) => !c)}
+            onNewSurvey={handleNewSurvey}
+            runId={runData?.run_id || null}
+            oauthToken={oauthToken}
+            llmStatus={runData?.llm_status || null}
+            onDownloadFormat={handleDownloadFormat}
+            onExportWorkspace={handleExportWorkspace}
+            onSaveSession={handleSaveSession}
+          />
+        </div>
+      )}
+
+      {/* Main Content Area offset smoothly from left Icon Rail */}
       <div
-        {...stylex.props(styles.workspaceGrid)}
+        className="ki-main-with-rail"
         style={{
-          gridTemplateColumns: page === 'workspace' && chatOpen ? 'minmax(0, 1fr) 360px' : 'minmax(0, 1fr)',
+          position: 'relative',
+          zIndex: 10,
+          paddingLeft: zenMode ? '0px' : '90px',
+          paddingRight: zenMode ? '0px' : '16px',
+          paddingTop: page === 'kg-lab' || page === 'history' || page === 'settings' ? '88px' : '12px',
+          paddingBottom: '36px',
+          minHeight: '100vh',
         }}
       >
-        <main {...stylex.props(styles.mainCol)}>
-          {notice && (
+        {notice && !zenMode && (
+          <div style={{ maxWidth: '1440px', marginInline: 'auto', marginBottom: '12px' }}>
             <div {...stylex.props(styles.banner)}>
               <span>{notice}</span>
               <button
@@ -452,99 +706,162 @@ export default function App() {
                 ✕
               </button>
             </div>
-          )}
+          </div>
+        )}
 
-          {page === 'history' ? (
-            <HistoryPage
-              sessions={historySessions}
-              onContinueSession={handleContinueSession}
-              onEditSession={async (id, title) => {
-                await updateHistorySession(id, { title });
-                refreshHistory();
+        {page === 'home' ? (
+          <div style={{ maxWidth: '1440px', marginInline: 'auto' }}>
+            <HomeCommandView
+              isDark={isDark}
+              steps={steps}
+              nodeCount={nodeCount}
+              edgeCount={edgeCount}
+              paperCount={runData?.papers.length || 0}
+              recentSessions={historySessions}
+              recentDocs={recentDocs}
+              bridgeHealth={bridgeHealth}
+              oauthActive={Boolean(oauthToken)}
+              lastIntegrityPct={kiStats.integrityPct}
+              lastHumanScore={kiStats.humanScore}
+              lastWatermarksPurged={kiStats.watermarksPurged}
+              activeModelLabel={modelLabel}
+              onNavigate={navigate}
+              onQuickResearch={(topic) => {
+                navigate('kg-lab');
+                void handleRunPipeline(topic);
               }}
-              onTogglePause={async (id, nextStatus) => {
-                await updateHistorySession(id, { status: nextStatus });
-                refreshHistory();
+              onQuickRefineText={(text) => {
+                setKiInitialText(text);
+                navigate('ki-studio');
               }}
-              onDeleteSession={async (id) => {
-                await deleteHistorySession(id);
-                refreshHistory();
+              onQuickUploadFile={(file) => {
+                setKiInitialFile(file);
+                navigate('ki-studio');
               }}
-              onClearAll={async () => {
-                await clearAllHistory();
-                refreshHistory();
-              }}
-              onBackToWorkspace={() => setPage('workspace')}
+              onOpenPalette={() => setPaletteOpen(true)}
+              onOpenBridgeDrawer={() => setBridgeDrawerOpen(true)}
+              onOpenSession={handleContinueSession}
             />
-          ) : page === 'settings' && settings ? (
-            <SettingsPage
-              settings={settings}
-              health={health}
+          </div>
+        ) : showKIStudio ? (
+          <div style={{ maxWidth: '1440px', marginInline: 'auto', paddingTop: zenMode ? 0 : '36px' }}>
+            <KIStudioWorkspace
+              initialTab={studioInitialTab}
+              initialText={kiInitialText}
+              initialFile={kiInitialFile}
+              onConsumeInitialFile={() => setKiInitialFile(null)}
+              activePapers={runData?.papers || []}
+              activeRunId={runData?.run_id || null}
               oauthToken={oauthToken}
-              onSetOAuthToken={setOAuthToken}
-              onSaveSettings={handleSaveSettings}
-              onBackToWorkspace={() => setPage('workspace')}
+              bridgeHealth={bridgeHealth}
+              engineMode={engineMode}
+              onOpenBridgeDrawer={() => setBridgeDrawerOpen(true)}
+              zenMode={zenMode}
+              onToggleZen={() => setZenMode((z) => !z)}
+              onMetricsUpdate={setKiStats}
             />
-          ) : (
-            <>
-              <HeroCommandCard
-                query={query}
-                onChangeQuery={setQuery}
-                deepScrape={deepScrape}
-                onToggleDeepScrape={setDeepScrape}
-                isRunning={isRunning}
-                onRunPipeline={handleRunPipeline}
-                onAutoDiscoverSurvey={handleAutoDiscover}
-                onUploadSeedPdf={handleUploadSeedPdf}
-                seedTitle={seedTitle}
-                seedRefs={seedRefs}
-                discoveredSurveys={discoveredSurveys}
-                onSelectSurvey={(s) => {
-                  setSeedId(s.id);
-                  setSeedTitle(s.title);
-                  setSeedRefs(s.references || []);
-                }}
-                nodeCount={nodeCount}
-                edgeCount={edgeCount}
-                paperCount={runData?.papers.length || 0}
-                surveyCount={(runData?.papers || []).filter((p) => p.is_survey).length}
-                llmStatus={runData?.llm_status || null}
+          </div>
+        ) : (
+          <div
+            {...stylex.props(styles.workspaceGrid)}
+            style={{
+              gridTemplateColumns: page === 'kg-lab' && chatOpen ? 'minmax(0, 1fr) 360px' : 'minmax(0, 1fr)',
+            }}
+          >
+            <main {...stylex.props(styles.mainCol)}>
+              {page === 'history' ? (
+                <HistoryPage
+                  sessions={historySessions}
+                  onContinueSession={handleContinueSession}
+                  onEditSession={async (id, title) => {
+                    await updateHistorySession(id, { title });
+                    refreshHistory();
+                  }}
+                  onTogglePause={async (id, nextStatus) => {
+                    await updateHistorySession(id, { status: nextStatus });
+                    refreshHistory();
+                  }}
+                  onDeleteSession={async (id) => {
+                    await deleteHistorySession(id);
+                    refreshHistory();
+                  }}
+                  onClearAll={async () => {
+                    await clearAllHistory();
+                    refreshHistory();
+                  }}
+                  onBackToWorkspace={() => navigate('kg-lab')}
+                />
+              ) : page === 'settings' && settings ? (
+                <SettingsPage
+                  settings={settings}
+                  health={health}
+                  oauthToken={oauthToken}
+                  onSetOAuthToken={setOAuthToken}
+                  onSaveSettings={handleSaveSettings}
+                  onBackToWorkspace={() => navigate('kg-lab')}
+                />
+              ) : (
+                <>
+                  <HeroCommandCard
+                    query={query}
+                    onChangeQuery={setQuery}
+                    deepScrape={deepScrape}
+                    onToggleDeepScrape={setDeepScrape}
+                    isRunning={isRunning}
+                    onRunPipeline={() => void handleRunPipeline()}
+                    onAutoDiscoverSurvey={handleAutoDiscover}
+                    onUploadSeedPdf={handleUploadSeedPdf}
+                    seedTitle={seedTitle}
+                    seedRefs={seedRefs}
+                    discoveredSurveys={discoveredSurveys}
+                    onSelectSurvey={(s) => {
+                      setSeedId(s.id);
+                      setSeedTitle(s.title);
+                      setSeedRefs(s.references || []);
+                    }}
+                    nodeCount={nodeCount}
+                    edgeCount={edgeCount}
+                    paperCount={runData?.papers.length || 0}
+                    surveyCount={(runData?.papers || []).filter((p) => p.is_survey).length}
+                    llmStatus={runData?.llm_status || null}
+                  />
+
+                  <PipelineBlueprint steps={steps} />
+
+                  <DualKGViewer
+                    elements={elements}
+                    runId={runData?.run_id || null}
+                    isDark={isDark}
+                    onSelectElement={setSelectedElement}
+                    onDownloadFormat={handleDownloadFormat}
+                  />
+
+                  <AgentBentoGrid
+                    runId={runData?.run_id || null}
+                    litReview={runData?.lit_review || ''}
+                    datasetsTraining={runData?.datasets_training || []}
+                    auditChecklist={runData?.audit_checklist || ''}
+                    pytestScript={runData?.pytest_script || ''}
+                    onClickCitation={handleClickCitation}
+                    onExportWorkspace={handleExportWorkspace}
+                    onDownloadFormat={handleDownloadFormat}
+                  />
+                </>
+              )}
+            </main>
+
+            {page === 'kg-lab' && chatOpen && (
+              <ChatSidebar
+                messages={chatMessages}
+                scopedNodeId={scopedNodeId}
+                onClearScope={() => setScopedNodeId(null)}
+                liveLogs={liveLogs}
+                thinkingSteps={chatThinkingSteps}
+                isSending={isChatSending}
+                onSend={handleSendChat}
               />
-
-              <PipelineBlueprint steps={steps} />
-
-              <DualKGViewer
-                elements={elements}
-                runId={runData?.run_id || null}
-                isDark={isDark}
-                onSelectElement={setSelectedElement}
-                onDownloadFormat={handleDownloadFormat}
-              />
-
-              <AgentBentoGrid
-                runId={runData?.run_id || null}
-                litReview={runData?.lit_review || ''}
-                datasetsTraining={runData?.datasets_training || []}
-                auditChecklist={runData?.audit_checklist || ''}
-                pytestScript={runData?.pytest_script || ''}
-                onClickCitation={handleClickCitation}
-                onExportWorkspace={handleExportWorkspace}
-                onDownloadFormat={handleDownloadFormat}
-              />
-            </>
-          )}
-        </main>
-
-        {page === 'workspace' && chatOpen && (
-          <ChatSidebar
-            messages={chatMessages}
-            scopedNodeId={scopedNodeId}
-            onClearScope={() => setScopedNodeId(null)}
-            liveLogs={liveLogs}
-            thinkingSteps={chatThinkingSteps}
-            isSending={isChatSending}
-            onSend={handleSendChat}
-          />
+            )}
+          </div>
         )}
       </div>
 
@@ -553,6 +870,26 @@ export default function App() {
         edges={edgesList}
         onClose={() => setSelectedElement(null)}
         onAskGeminiAboutNode={handleAskGeminiAboutNode}
+      />
+
+      <BridgeConnectDrawer
+        open={bridgeDrawerOpen}
+        onClose={() => setBridgeDrawerOpen(false)}
+        health={bridgeHealth}
+        onHealthUpdate={setBridgeHealth}
+        engineMode={engineMode}
+        onSelectEngineMode={setEngineMode}
+        oauthActive={Boolean(oauthToken)}
+      />
+
+      <CommandPalette
+        open={paletteOpen}
+        isDark={isDark}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={navigate}
+        onToggleTheme={() => setIsDark((d) => !d)}
+        onOpenBridge={() => setBridgeDrawerOpen(true)}
+        onToggleZen={showKIStudio ? () => setZenMode((z) => !z) : undefined}
       />
     </div>
   );

@@ -20,9 +20,9 @@ const styles = stylex.create({
   bar: {
     position: 'fixed',
     top: '14px',
-    left: '50%',
+    left: 'calc(50% + 37px)',
     transform: 'translateX(-50%)',
-    width: 'min(1380px, 95vw)',
+    width: 'min(1340px, calc(96vw - 74px))',
     minHeight: '56px',
     backgroundColor: colors.bgFloatingBar,
     backdropFilter: 'blur(14px)',
